@@ -50,18 +50,21 @@
 字音字形練習/
 ├── skill.md
 ├── pattern.md
-├── error_practice.html              # 第二類：累積錯題專屬互動練習器（每日更新資料）
+├── index.html                         # GitHub Pages 入口首頁（隨新回合更新連結）
+├── error_practice.html                # 第二類：累積錯題專屬互動練習器（每日更新資料）
 ├── data/
-│   ├── used_words_index.json        # 已出題詞語與目標字索引（跨回防重複）
-│   ├── error_bank.json              # 累積錯題總庫（含手寫＋互動錯題與錯誤次數）
-│   └── error_bank.js                # 供離線 file:// HTML 直接載入之錯題資料檔
+│   ├── used_words_index.json          # 已出題詞語與目標字索引（跨回防重複）
+│   ├── error_bank.json                # 累積錯題總庫（含手寫＋互動錯題與錯誤次數）
+│   └── error_bank.js                  # 供離線 file:// 與網頁直接載入之錯題資料檔
 ├── rounds/
-│   ├── round_01.json                # 第 1 回完整 100 題題庫與解析資料
-│   ├── round_01_paper.html          # 第 1 回 A3/A4 雙模式模擬試卷＋標準解答卷
-│   └── round_01_interactive.html    # 第 1 回第一類：每日 100 題互動練習器
+│   ├── round_01.json                  # 第 1 回完整 100 題題庫與解析資料
+│   ├── round_01_paper.html            # 第 1 回 A3/A4 雙模式模擬試卷＋標準解答卷
+│   └── round_01_interactive.html      # 第 1 回第一類：每日 100 題互動練習器
 └── progress/
-    └── tracking_log.md              # 每日進度、分數、耗時與罰寫追蹤紀錄
+    └── tracking_log.md                # 每日進度、分數、耗時與罰寫追蹤紀錄
 ```
+
+> **📤 GitHub 網頁手動上傳提醒規範：** 每次產出新回合或更新錯題庫後，在回覆結尾務必條列「本次需手動上傳／覆蓋至 GitHub 的檔案明細（含目標資料夾與檔名）」，方便家長直接於網頁端覆蓋同步。
 
 ## 5. 輸出檢核清單 (Quality Checklist)
 * [ ] 試卷總題數是否精準為 **100 題**，且題號固定為「甲、字音 1～50 題 ＋ 乙、字形 51～100 題」？
