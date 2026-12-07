@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🔥 累積錯題專屬互動練習器（第二類）</title>
+  <script src="data/error_bank.js"></script>
+  <style>
+    :root {
+      --card: #ffffff;
+      --primary: #b91c1c;
+      --primary-soft: #fef2f2;
+      --blue: #2563eb;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --text: #0f172a;
+      --muted: #475569;
+      --kai: "DFKai-SB", "BiauKai", "標楷體", "TW-Kai", serif;
+      --ui: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--ui);
+      background: linear-gradient(180deg, #fff1f2 0%, #f8fafc 45%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .header-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 18px 20px;
+      border: 1px solid #fecaca;
+      box-shadow: 0 4px 16px rgba(185, 28, 28, 0.08);
+      margin-bottom: 14px;
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .top-row h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #991b1b;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .pill.blue { background: #dbeafe; color: #1e40af; }
+    .pill.amber { background: #fef3c7; color: #92400e; }
+    .pill.green { background: #dcfce7; color: #166534; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 18px; font-weight: 800; margin-top: 2px; }
+
+    .toolbar-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+
+    button, .file-label {
+      font-family: var(--ui);
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 8px 12px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-soft {
+      background: #fff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-soft.active {
+      background: #991b1b;
+      color: #fff;
+      border-color: #991b1b;
+    }
+
+    .btn-blue {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .stage-card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 22px;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+    }
+
+    .word-stage {
+      text-align: center;
+      padding: 18px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      margin: 14px 0;
+    }
+
+    .word-display {
+      font-family: var(--kai);
+      font-size: 46px;
+      letter-spacing: 8px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .hl-char {
+      color: #b91c1c;
+      border-bottom: 3px solid #b91c1c;
+    }
+
+    .zhuyin-blank {
+      display: inline-block;
+      font-family: var(--ui);
+      font-size: 26px;
+      background: #fef3c7;
+      color: #92400e;
+      padding: 2px 10px;
+      border-radius: 10px;
+      border: 2px dashed #f59e0b;
+      letter-spacing: 0;
+      vertical-align: middle;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid { grid-template-columns: 1fr; }
+    }
+
+    .opt-btn {
+      padding: 15px;
+      font-size: 24px;
+      font-family: var(--kai);
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      justify-content: center;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: #2563eb;
+      background: #eff6ff;
+    }
+    .opt-btn.correct { background: var(--ok-bg); border-color: var(--ok); color: #14532d; }
+    .opt-btn.wrong { background: #fee2e2; border-color: #dc2626; color: #7f1d1d; }
+
+    .explain-card {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 10px;
+    }
+    .explain-card.wrong-mode {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+    .explain-item { margin: 6px 0; font-size: 15px; line-height: 1.65; }
+
+    .flashcard {
+      background: #fff;
+      border: 2px solid #fca5a5;
+      border-radius: 16px;
+      padding: 26px 20px;
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+    }
+    .flashcard.flipped {
+      align-items: stretch;
+      text-align: left;
+      background: #f8fafc;
+      border-color: #16a34a;
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background: #b91c1c;
+      color: #fff;
+      padding: 10px 18px;
+      font-size: 15px;
+    }
+
+    .empty-box {
+      text-align: center;
+      padding: 36px 20px;
+      line-height: 1.8;
+      color: #334155;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header-card">
+      <div class="top-row">
+        <div>
+          <h1>🔥 累積錯題專屬互動練習器</h1>
+          <div style="font-size:13px;color:#475569;margin-top:4px;">
+            第二類：整合【紙筆手寫錯題 ＋ 線上互動錯題】，每日動態更新
+          </div>
+        </div>
+        <span class="pill" id="last-updated-pill">最後更新：--</span>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">待消滅錯題總數</div>
+          <div class="stat-value" id="stat-active" style="color:#b91c1c;">0 題</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">高優先（連錯2天+）</div>
+          <div class="stat-value" id="stat-priority" style="color:#d97706;">0 題</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">本次練習已答對</div>
+          <div class="stat-value" id="stat-session-ok" style="color:#16a34a;">0 題</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">已標記精熟</div>
+          <div class="stat-value" id="stat-mastered">0 題</div>
+        </div>
+      </div>
+
+      <div class="toolbar-row">
+        <label class="file-label btn-blue">
+          📂 暫時匯入互動錯題 JSON
+          <input type="file" id="import-json" accept=".json" style="display:none;" />
+        </label>
+        <button class="btn-blue" id="btn-copy-mastered">📋 複製已精熟編碼（通知 AI 移出）</button>
+        <button class="btn-soft" id="btn-clear-local">🔄 清除本機暫存狀態</button>
+      </div>
+    </header>
+
+    <div class="filter-bar">
+      <div class="filter-group" id="filter-group">
+        <button class="btn-soft active" data-filter="all">全部錯題</button>
+        <button class="btn-soft" data-filter="priority">🚨 連錯 2 天以上</button>
+        <button class="btn-soft" data-filter="paper">✍️ 紙筆錯題</button>
+        <button class="btn-soft" data-filter="interactive">💻 互動錯題</button>
+        <button class="btn-soft" data-filter="字音">🔤 字音</button>
+        <button class="btn-soft" data-filter="字形">🔍 字形</button>
+      </div>
+      <div class="filter-group" id="view-group">
+        <button class="btn-soft active" data-view="quiz">📝 測驗重練</button>
+        <button class="btn-soft" data-view="flash">⚡ 閃卡複習</button>
+      </div>
+    </div>
+
+    <section class="stage-card" id="stage-card"></section>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const LOCAL_KEY = "zyzx_error_practice_v1";
+    let localState = loadLocalState();
+    let currentFilter = "all";
+    let currentView = "quiz";
+    let currentIndex = 0;
+    let flashFlipped = false;
+    let sessionAnswers = {}; // { id: { selected, correct } }
+
+    function loadLocalState() {
+      try {
+        const raw = localStorage.getItem(LOCAL_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            extraItems: parsed.extraItems || [],
+            masteredIds: parsed.masteredIds || []
+          };
+        }
+      } catch (e) {}
+      return { extraItems: [], masteredIds: [] };
+    }
+
+    function saveLocalState() {
+      try {
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(localState));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function getMergedBank() {
+      const baseData = window.ERROR_BANK_DATA || { lastUpdated: "--", items: [] };
+      const map = new Map();
+      baseData.items.forEach(it => map.set(it.id, { ...it }));
+      localState.extraItems.forEach(it => {
+        if (map.has(it.id)) {
+          const prev = map.get(it.id);
+          const mergedSources = Array.from(new Set([...(prev.errorSources || []), ...(it.errorSources || [])]));
+          map.set(it.id, { ...prev, ...it, errorSources: mergedSources });
+        } else {
+          map.set(it.id, { ...it });
+        }
+      });
+      return {
+        lastUpdated: baseData.lastUpdated || "--",
+        items: Array.from(map.values())
+      };
+    }
+
+    function getFilteredItems() {
+      const bank = getMergedBank();
+      const activeItems = bank.items.filter(it => it.status !== "mastered" && !localState.masteredIds.includes(it.id));
+      if (currentFilter === "all") return activeItems;
+      if (currentFilter === "priority") return activeItems.filter(it => (it.consecutiveWrongDays || 1) >= 2);
+      if (currentFilter === "paper") return activeItems.filter(it => (it.errorSources || []).includes("paper"));
+      if (currentFilter === "interactive") return activeItems.filter(it => (it.errorSources || []).includes("interactive"));
+      return activeItems.filter(it => it.section === currentFilter);
+    }
+
+    function updateStats() {
+      const bank = getMergedBank();
+      const active = bank.items.filter(it => it.status !== "mastered" && !localState.masteredIds.includes(it.id));
+      const priority = active.filter(it => (it.consecutiveWrongDays || 1) >= 2);
+      const okCount = Object.values(sessionAnswers).filter(x => x.correct).length;
+
+      document.getElementById("last-updated-pill").textContent = `最後更新：${bank.lastUpdated}`;
+      document.getElementById("stat-active").textContent = `${active.length} 題`;
+      document.getElementById("stat-priority").textContent = `${priority.length} 題`;
+      document.getElementById("stat-session-ok").textContent = `${okCount} 題`;
+      document.getElementById("stat-mastered").textContent = `${localState.masteredIds.length} 題`;
+    }
+
+    function formatWordDisplay(item, revealed) {
+      const chars = Array.from(item.word);
+      return chars.map((ch, idx) => {
+        if (idx !== item.targetIndex) return `<span>${ch}</span>`;
+        if (item.section === "字音") return `<span class="hl-char">${ch}</span>`;
+        return revealed ? `<span class="hl-char">${ch}</span>` : `<span class="zhuyin-blank">${item.targetZhuyin}</span>`;
+      }).join("");
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "zh-TW";
+      utter.rate = 0.88;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function markMastered(id) {
+      if (!localState.masteredIds.includes(id)) {
+        localState.masteredIds.push(id);
+        saveLocalState();
+        showToast(`太棒了！已將 ${id} 標記為精熟！`);
+      }
+      render();
+    }
+
+    function render() {
+      updateStats();
+      const list = getFilteredItems();
+      const stage = document.getElementById("stage-card");
+
+      if (list.length === 0) {
+        stage.innerHTML = `
+          <div class="empty-box">
+            <div style="font-size:44px;">🎉</div>
+            <h2 style="margin:6px 0;">目前這個分類沒有待練的錯題！</h2>
+            <p>
+              當您完成【第 1 回】紙筆試卷（塗黑錯題方格拍照上傳）或從互動練習器匯入錯題後，<br />
+              所有錯題都會自動出現在這裡讓孩子集中打擊盲點！
+            </p>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentIndex >= list.length) currentIndex = 0;
+      const item = list[currentIndex];
+      const sourcesLabel = (item.errorSources || []).map(s => s === "paper" ? "✍️ 紙筆" : "💻 互動").join("＋") || "錯題";
+      const record = sessionAnswers[item.id];
+
+      if (currentView === "quiz") {
+        stage.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <span class="pill blue">${item.id}</span>
+              <span class="pill amber">${sourcesLabel}</span>
+              <span class="pill">錯 ${item.wrongCount || 1} 次｜連錯 ${item.consecutiveWrongDays || 1} 天</span>
+            </div>
+            <span style="font-size:13px;font-weight:700;color:#475569;">第 ${currentIndex + 1} / ${list.length} 題</span>
+          </div>
+
+          <div class="word-stage">
+            <div class="word-display">${formatWordDisplay(item, !!record)}</div>
+            <div style="font-size:18px;font-weight:700;">${item.question}</div>
+          </div>
+
+          <div class="options-grid">
+            ${item.options.map((opt, i) => {
+              let cls = "opt-btn";
+              if (record) {
+                if (opt === item.answer) cls += " correct";
+                else if (opt === record.selected) cls += " wrong";
+              }
+              return `<button class="${cls}" data-opt="${opt}" ${record ? "disabled" : ""}>
+                <span style="font-size:14px;color:#64748b;font-family:var(--ui);">${["A","B","C","D"][i]}.</span> ${opt}
+              </button>`;
+            }).join("")}
+          </div>
+
+          ${record ? `
+            <div class="explain-card ${record.correct ? "" : "wrong-mode"}">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <strong>${record.correct ? "✅ 答對了！記憶越來越穩固囉！" : `❌ 還要再加油！正確答案是「${item.answer}」`}</strong>
+                <div style="display:flex;gap:6px;">
+                  <button class="btn-blue" id="btn-speak">🔊 朗讀</button>
+                  <button class="btn-soft" id="btn-master">✅ 標記已精熟</button>
+                </div>
+              </div>
+              <div class="explain-item"><strong>📖 辭典釋義：</strong>${item.meaning}</div>
+              <div class="explain-item"><strong>💡 記憶口訣：</strong>${item.memoryTip}</div>
+              <div class="explain-item"><strong>✍️ 例句：</strong>${item.exampleSentence}</div>
+            </div>
+          ` : ""}
+
+          <div class="nav-footer">
+            <button class="btn-soft" id="btn-prev" ${currentIndex === 0 ? "disabled" : ""}>⬅️ 上一題</button>
+            <button class="btn-primary" id="btn-next">${currentIndex === list.length - 1 ? "回到第 1 題 ↻" : "下一題 ➡️"}</button>
+          </div>
+        `;
+
+        stage.querySelectorAll(".opt-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const selected = btn.dataset.opt;
+            sessionAnswers[item.id] = { selected, correct: selected === item.answer };
+            render();
+          });
+        });
+        const spk = document.getElementById("btn-speak");
+        if (spk) spk.addEventListener("click", () => speakText(`${item.word}。${item.exampleSentence}`));
+        const mst = document.getElementById("btn-master");
+        if (mst) mst.addEventListener("click", () => markMastered(item.id));
+      } else {
+        stage.innerHTML = `
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:12px;">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;">
+              <span class="pill blue">${item.id}</span>
+              <span class="pill amber">${sourcesLabel}</span>
+            </div>
+            <span style="font-size:13px;font-weight:700;color:#475569;">第 ${currentIndex + 1} / ${list.length} 張</span>
+          </div>
+
+          <div class="flashcard ${flashFlipped ? "flipped" : ""}" id="flashcard-box">
+            ${!flashFlipped ? `
+              <div style="font-size:13px;color:#64748b;margin-bottom:10px;">點擊卡片翻面查看正解與記憶口訣 👇</div>
+              <div class="word-display">${formatWordDisplay(item, false)}</div>
+              <div style="font-size:16px;font-weight:700;">${item.section === "字音" ? `請念出「${item.targetChar}」的讀音與意思` : `請寫出「${item.targetZhuyin}」的國字與筆畫`}</div>
+            ` : `
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+                <strong style="font-size:22px;font-family:var(--kai);">${item.word} → ${item.targetChar}（${item.targetZhuyin}）</strong>
+                <button class="btn-blue" id="btn-flash-speak">🔊 朗讀</button>
+              </div>
+              <div class="explain-item"><strong>📖 辭典釋義：</strong>${item.meaning}</div>
+              <div class="explain-item"><strong>💡 記憶口訣：</strong>${item.memoryTip}</div>
+              <div class="explain-item"><strong>✍️ 例句：</strong>${item.exampleSentence}</div>
+            `}
+          </div>
+
+          <div class="nav-footer">
+            <div style="display:flex;gap:8px;">
+              <button class="btn-soft" id="btn-prev" ${currentIndex === 0 ? "disabled" : ""}>⬅️ 上一張</button>
+              <button class="btn-blue" id="btn-master">✅ 標記已精熟（移出待練）</button>
+            </div>
+            <button class="btn-primary" id="btn-next">${currentIndex === list.length - 1 ? "回到第 1 張 ↻" : "下一張 ➡️"}</button>
+          </div>
+        `;
+
+        document.getElementById("flashcard-box").addEventListener("click", (e) => {
+          if (e.target.id === "btn-flash-speak") return;
+          flashFlipped = !flashFlipped;
+          render();
+        });
+        const spk = document.getElementById("btn-flash-speak");
+        if (spk) spk.addEventListener("click", (e) => { e.stopPropagation(); speakText(`${item.word}。${item.exampleSentence}`); });
+        document.getElementById("btn-master").addEventListener("click", () => markMastered(item.id));
+      }
+
+      document.getElementById("btn-prev").addEventListener("click", () => {
+        if (currentIndex > 0) { currentIndex--; flashFlipped = false; render(); }
+      });
+      document.getElementById("btn-next").addEventListener("click", () => {
+        currentIndex = (currentIndex + 1) % list.length;
+        flashFlipped = false;
+        render();
+      });
+    }
+
+    document.getElementById("filter-group").querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("filter-group").querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        currentIndex = 0;
+        flashFlipped = false;
+        render();
+      });
+    });
+
+    document.getElementById("view-group").querySelectorAll("button").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.getElementById("view-group").querySelectorAll("button").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentView = btn.dataset.view;
+        flashFlipped = false;
+        render();
+      });
+    });
+
+    document.getElementById("import-json").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(reader.result);
+          const incoming = Array.isArray(parsed) ? parsed : (parsed.items || []);
+          if (!incoming.length) {
+            showToast("檔案中沒有錯題資料");
+            return;
+          }
+          localState.extraItems = [...localState.extraItems, ...incoming];
+          saveLocalState();
+          showToast(`已匯入 ${incoming.length} 題錯題至本機錯題練習器！`);
+          render();
+        } catch (err) {
+          showToast("JSON 格式讀取失敗");
+        }
+      };
+      reader.readAsText(file, "utf-8");
+      e.target.value = "";
+    });
+
+    document.getElementById("btn-copy-mastered").addEventListener("click", async () => {
+      if (!localState.masteredIds.length) {
+        showToast("尚未標記任何已精熟題目");
+        return;
+      }
+      const text = `已精熟可移出錯題庫：${localState.masteredIds.join(", ")}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("已複製精熟編碼清單！");
+      } catch (e) {
+        prompt("請複製以下已精熟編碼清單：", text);
+      }
+    });
+
+    document.getElementById("btn-clear-local").addEventListener("click", () => {
+      if (confirm("確定要清除瀏覽器本機暫存的匯入與精熟狀態嗎？（不會刪除 data/error_bank.js）")) {
+        localState = { extraItems: [], masteredIds: [] };
+        sessionAnswers = {};
+        saveLocalState();
+        render();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
