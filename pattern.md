@@ -63,7 +63,7 @@
 
 ## Pattern B: 雙軌線上互動練習器與資料結構 (Dual-Track Interactive Web App)
 
-線上互動練習分為**兩類獨立網頁**，皆可於本機雙擊 HTML 直接離線開啟（資料採內嵌 JSON 或 `<script src="data/error_bank.js">` 載入，避免本機 `file://` CORS 限制）：
+線上互動練習分為**兩類獨立網頁**，皆可於本機雙擊 HTML 直接離線開啟（資料採內嵌 JSON 或 `<script src="data/error_bank.js">` 載入，避免本機 `file://` CORS 限制），且網頁內所有注音符號（選項、字形題目標槽、解析與閃卡）一律以**直式注音排版（標楷體、輕聲點置頂、聲調位於末碼右側）**呈現：
 
 * **第一類：每日新題考前練習器（`rounds/round_NN_interactive.html`）**
   * 以當天第 N 回的 **100 題（字音 1～50 ＋ 字形 51～100）** 為核心題庫，透過六大遊戲化關卡完成考前理解輸入。
