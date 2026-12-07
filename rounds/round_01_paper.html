@@ -332,81 +332,135 @@
       font-size: 14pt;
     }
 
-    /* 直書詞語區（2~4字） */
+    /* 直書詞語區（2~4字）：逐字垂直置中對齊，注音格依符號數自動撐開絕不重疊 */
     .word-col {
-      writing-mode: vertical-rl;
-      text-orientation: upright;
-      font-family: var(--kai-font);
-      font-size: 14pt;
-      line-height: 1.15;
-      letter-spacing: 0.5px;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: flex-start;
+      gap: 0.6mm;
+      width: 100%;
       flex: 1;
-    }
-
-    .size-a4-land .word-col {
-      font-size: 11.8pt;
-      line-height: 1.1;
+      font-family: var(--kai-font);
+      padding-top: 0.6mm;
     }
 
     .ch {
-      display: inline-block;
-      padding: 0.3px 0;
+      width: 100%;
+      height: 5.4mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14pt;
+      line-height: 1;
+      flex-shrink: 0;
     }
 
-    /* 甲、字音部分：目標字左側私名號 */
-    .target-pron {
-      border-left: 1.8px solid #000;
-      padding-left: 1.5px;
-      margin-left: -1.5px;
+    .size-a4-land .ch {
+      height: 4.6mm;
+      font-size: 11.8pt;
+    }
+
+    .ch-inner {
+      display: inline-block;
+      position: relative;
+      line-height: 1;
+    }
+
+    /* 甲、字音部分：目標字左側私名號（不影響文字置中） */
+    .target-pron .ch-inner::before {
+      content: "";
+      position: absolute;
+      left: -2.5px;
+      top: 6%;
+      bottom: 6%;
+      width: 1.8px;
+      background: #000;
     }
 
     /* 直排注音元件（用於乙部題目字位與甲部解答框） */
     .zy-slot {
-      writing-mode: horizontal-tb;
-      display: inline-flex;
+      width: 100%;
+      min-height: 5.4mm;
+      height: auto;
+      padding: 0.6mm 0;
+      display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      position: relative;
-      padding: 1px 3px 1px 0;
-      margin: 1px 0;
       font-family: var(--kai-font);
       line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .size-a4-land .zy-slot {
+      min-height: 4.6mm;
+      padding: 0.4mm 0;
+    }
+
+    .ans-box .zy-slot {
+      width: auto;
+      min-height: 0;
+      height: auto;
+      padding: 0;
+    }
+
+    .zy-core {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
     }
 
     .zy-dot {
-      font-size: 8.5pt;
-      line-height: 0.6;
+      font-size: 7.5pt;
+      line-height: 0.5;
       margin-bottom: 1px;
       font-weight: 700;
     }
 
-    .zy-core {
-      display: inline-flex;
-      align-items: center;
-      position: relative;
-    }
-
     .zy-syms {
+      position: relative;
       display: flex;
       flex-direction: column;
       align-items: center;
-      font-size: 8.8pt;
-      line-height: 0.96;
+      font-size: 7.4pt;
+      line-height: 1.04;
       font-weight: 600;
     }
 
+    .zy-syms.len-3 {
+      font-size: 6.4pt;
+      line-height: 1.02;
+    }
+
     .size-a4-land .zy-syms {
-      font-size: 7.5pt;
+      font-size: 6.4pt;
+      line-height: 1.02;
+    }
+
+    .size-a4-land .zy-syms.len-3 {
+      font-size: 5.6pt;
+      line-height: 1;
     }
 
     .ans-box .zy-syms {
-      font-size: 9.5pt;
+      font-size: 9.2pt;
+      line-height: 1.04;
       color: #065f46;
       font-weight: 700;
+    }
+
+    .ans-box .zy-syms.len-3 {
+      font-size: 8.2pt;
+      line-height: 1.02;
+    }
+
+    .zy-last {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
 
     .ans-box .zy-dot,
@@ -414,13 +468,24 @@
       color: #065f46;
     }
 
+    /* 聲調符號緊貼末碼右側，確保注音符號本身永遠正對國字中軸線 */
     .zy-tone {
-      font-size: 8pt;
+      position: absolute;
+      left: calc(100% + 1px);
+      top: -0.1em;
+      font-size: 7.2pt;
       line-height: 1;
-      margin-left: 0.5px;
-      align-self: flex-end;
-      margin-bottom: 1px;
       font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .size-a4-land .zy-tone {
+      font-size: 6pt;
+    }
+
+    .ans-box .zy-tone {
+      font-size: 8.5pt;
+      top: -0.08em;
     }
 
     /* 文字解答矩陣與易錯補充頁面 */
@@ -671,13 +736,18 @@
         tone = last;
         rest = rest.slice(0, -1);
       }
-      const symsHtml = Array.from(rest).map(s => `<span>${s}</span>`).join("");
+      const symList = Array.from(rest);
+      const lenClass = symList.length >= 3 ? " len-3" : "";
+      const symsHtml = symList.map((s, idx) =>
+        idx === symList.length - 1
+          ? `<span class="zy-last">${s}${tone ? `<span class="zy-tone">${tone}</span>` : ""}</span>`
+          : `<span>${s}</span>`
+      ).join("");
       return `
         <span class="zy-slot">
-          ${dot ? `<span class="zy-dot">˙</span>` : ""}
           <span class="zy-core">
-            <span class="zy-syms">${symsHtml}</span>
-            ${tone ? `<span class="zy-tone">${tone}</span>` : ""}
+            ${dot ? `<span class="zy-dot">˙</span>` : ""}
+            <span class="zy-syms${lenClass}">${symsHtml}</span>
           </span>
         </span>
       `;
@@ -689,14 +759,14 @@
       if (item.sec === "字音") {
         wordHtml = chars.map((ch, idx) =>
           idx === item.ti
-            ? `<span class="ch target-pron">${ch}</span>`
-            : `<span class="ch">${ch}</span>`
+            ? `<span class="ch target-pron"><span class="ch-inner">${ch}</span></span>`
+            : `<span class="ch"><span class="ch-inner">${ch}</span></span>`
         ).join("");
       } else {
         wordHtml = chars.map((ch, idx) =>
           idx === item.ti
             ? renderVerticalZhuyin(item.zy)
-            : `<span class="ch">${ch}</span>`
+            : `<span class="ch"><span class="ch-inner">${ch}</span></span>`
         ).join("");
       }
 
