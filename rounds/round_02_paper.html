@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>【第 2 回｜R02】國小三年級字音字形模擬試卷與解答卷</title>
+  <title>【第 2 回｜R02】國小三年級字音字形模擬試卷與解答卷（平日卷 B）</title>
   <style id="dynamic-page-style">
     @page { size: A3 landscape; margin: 7mm; }
   </style>
@@ -243,11 +243,31 @@
       gap: 2mm;
     }
 
+    .size-a3 .grid-area,
+    .size-a4-port .grid-area {
+      justify-content: flex-start;
+      gap: 5mm;
+    }
+
+    .size-a4-land .grid-area {
+      justify-content: flex-start;
+      gap: 4mm;
+    }
+
     .row-wrap {
       flex: 1;
       display: flex;
       flex-direction: column;
       min-height: 0;
+    }
+
+    .size-a3 .row-wrap,
+    .size-a4-port .row-wrap {
+      flex: 0 0 30.5%;
+    }
+
+    .size-a4-land .row-wrap {
+      flex: 0 0 48%;
     }
 
     .section-tag {
@@ -589,7 +609,7 @@
     <div class="toolbar-title">
       <span>📄 國小三年級字音字形模擬試卷｜第 2 回</span>
       <span class="badge">卷碼 R02</span>
-      <span class="badge" style="background:#0f766e;">10 分鐘｜100 題</span>
+      <span class="badge" style="background:#0f766e;">平日卷 B｜7.5 分鐘｜75 題</span>
     </div>
     <div class="toolbar-controls">
       <div class="btn-group" aria-label="列印尺寸切換">
@@ -598,6 +618,7 @@
         <button class="mode-btn" data-mode="a4-tile">2 張 A4 直式（1:1 左右拼接）</button>
       </div>
       <button class="toggle-btn active" id="toggle-answer-sheet">含視覺解答卷：開啟</button>
+      <button class="toggle-btn active" id="toggle-notes-sheet">含文字對照表：開啟</button>
       <button class="action-btn" onclick="window.print()">🖨️ 列印試卷 / 存成 PDF</button>
     </div>
   </div>
@@ -613,113 +634,89 @@
       roundCode: "R02",
       title: "國小三年級語文競賽第 2 回模擬試題",
       items: [
-        {no:1,id:"R02-001",sec:"字音",w:"便宜",ti:0,zy:"ㄆㄧㄢˊ"},
-        {no:2,id:"R02-002",sec:"字音",w:"應該",ti:0,zy:"ㄧㄥ"},
-        {no:3,id:"R02-003",sec:"字音",w:"災難",ti:1,zy:"ㄋㄢˋ"},
-        {no:4,id:"R02-004",sec:"字音",w:"幾乎",ti:0,zy:"ㄐㄧ"},
-        {no:5,id:"R02-005",sec:"字音",w:"著急",ti:0,zy:"ㄓㄠˊ"},
-        {no:6,id:"R02-006",sec:"字音",w:"得意",ti:0,zy:"ㄉㄜˊ"},
-        {no:7,id:"R02-007",sec:"字音",w:"長大",ti:0,zy:"ㄓㄤˇ"},
-        {no:8,id:"R02-008",sec:"字音",w:"水分",ti:1,zy:"ㄈㄣˋ"},
-        {no:9,id:"R02-009",sec:"字音",w:"更換",ti:0,zy:"ㄍㄥ"},
-        {no:10,id:"R02-010",sec:"字音",w:"作為",ti:1,zy:"ㄨㄟˊ"},
-        {no:11,id:"R02-011",sec:"字音",w:"正月",ti:0,zy:"ㄓㄥ"},
-        {no:12,id:"R02-012",sec:"字音",w:"累積",ti:0,zy:"ㄌㄟˇ"},
-        {no:13,id:"R02-013",sec:"字音",w:"興奮",ti:0,zy:"ㄒㄧㄥ"},
-        {no:14,id:"R02-014",sec:"字音",w:"量體溫",ti:0,zy:"ㄌㄧㄤˊ"},
-        {no:15,id:"R02-015",sec:"字音",w:"寶藏",ti:1,zy:"ㄗㄤˋ"},
-        {no:16,id:"R02-016",sec:"字音",w:"嘔吐",ti:1,zy:"ㄊㄨˋ"},
-        {no:17,id:"R02-017",sec:"字音",w:"石磨",ti:1,zy:"ㄇㄛˋ"},
-        {no:18,id:"R02-018",sec:"字音",w:"電風扇",ti:2,zy:"ㄕㄢˋ"},
-        {no:19,id:"R02-019",sec:"字音",w:"照相館",ti:1,zy:"ㄒㄧㄤˋ"},
-        {no:20,id:"R02-020",sec:"字音",w:"沒收",ti:0,zy:"ㄇㄛˋ"},
+        {no:1,id:"R02-001",sec:"字音",w:"歪打正著",ti:3,zy:"ㄓㄠˊ"},
+        {no:2,id:"R02-002",sec:"字音",w:"一陣晃動",ti:2,zy:"ㄏㄨㄤˋ"},
+        {no:3,id:"R02-003",sec:"字音",w:"答應",ti:0,zy:"ㄉㄚ"},
+        {no:4,id:"R02-004",sec:"字音",w:"繞口令",ti:0,zy:"ㄖㄠˋ"},
+        {no:5,id:"R02-005",sec:"字音",w:"偵測",ti:1,zy:"ㄘㄜˋ"},
+        {no:6,id:"R02-006",sec:"字音",w:"鐵馬隧道",ti:2,zy:"ㄙㄨㄟˋ"},
+        {no:7,id:"R02-007",sec:"字音",w:"忌妒",ti:1,zy:"ㄉㄨˋ"},
+        {no:8,id:"R02-008",sec:"字音",w:"嫩葉",ti:0,zy:"ㄋㄣˋ"},
+        {no:9,id:"R02-009",sec:"字音",w:"恭喜",ti:0,zy:"ㄍㄨㄥ"},
+        {no:10,id:"R02-010",sec:"字音",w:"欺負",ti:0,zy:"ㄑㄧ"},
+        {no:11,id:"R02-011",sec:"字音",w:"木偶戲",ti:1,zy:"ㄡˇ"},
+        {no:12,id:"R02-012",sec:"字音",w:"寓言故事",ti:0,zy:"ㄩˋ"},
+        {no:13,id:"R02-013",sec:"字音",w:"努力",ti:0,zy:"ㄋㄨˇ"},
+        {no:14,id:"R02-014",sec:"字音",w:"心花怒放",ti:2,zy:"ㄋㄨˋ"},
+        {no:15,id:"R02-015",sec:"字音",w:"虔誠",ti:0,zy:"ㄑㄧㄢˊ"},
+        {no:16,id:"R02-016",sec:"字音",w:"杜鵑花",ti:1,zy:"ㄐㄩㄢ"},
+        {no:17,id:"R02-017",sec:"字音",w:"屋簷",ti:1,zy:"ㄧㄢˊ"},
+        {no:18,id:"R02-018",sec:"字音",w:"垂掛",ti:0,zy:"ㄔㄨㄟˊ"},
+        {no:19,id:"R02-019",sec:"字音",w:"踩踏",ti:0,zy:"ㄘㄞˇ"},
+        {no:20,id:"R02-020",sec:"字音",w:"麻雀",ti:0,zy:"ㄇㄚˊ"},
         {no:21,id:"R02-021",sec:"字音",w:"友誼",ti:1,zy:"ㄧˋ"},
-        {no:22,id:"R02-022",sec:"字音",w:"法國",ti:0,zy:"ㄈㄚˇ"},
-        {no:23,id:"R02-023",sec:"字音",w:"亞洲",ti:0,zy:"ㄧㄚˋ"},
-        {no:24,id:"R02-024",sec:"字音",w:"骨肉",ti:0,zy:"ㄍㄨˇ"},
-        {no:25,id:"R02-025",sec:"字音",w:"剛毅木訥",ti:3,zy:"ㄋㄜˋ"},
-        {no:26,id:"R02-026",sec:"字音",w:"徘徊",ti:1,zy:"ㄏㄨㄞˊ"},
-        {no:27,id:"R02-027",sec:"字音",w:"堤防",ti:0,zy:"ㄊㄧˊ"},
-        {no:28,id:"R02-028",sec:"字音",w:"咀嚼",ti:1,zy:"ㄐㄩㄝˊ"},
-        {no:29,id:"R02-029",sec:"字音",w:"僥倖",ti:0,zy:"ㄐㄧㄠˇ"},
-        {no:30,id:"R02-030",sec:"字音",w:"塑膠",ti:0,zy:"ㄙㄨˋ"},
-        {no:31,id:"R02-031",sec:"字音",w:"檔案",ti:0,zy:"ㄉㄤˇ"},
-        {no:32,id:"R02-032",sec:"字音",w:"挫折",ti:0,zy:"ㄘㄨㄛˋ"},
-        {no:33,id:"R02-033",sec:"字音",w:"撰寫",ti:0,zy:"ㄓㄨㄢˋ"},
-        {no:34,id:"R02-034",sec:"字音",w:"綜合",ti:0,zy:"ㄗㄨㄥˋ"},
-        {no:35,id:"R02-035",sec:"字音",w:"質疑",ti:0,zy:"ㄓˊ"},
-        {no:36,id:"R02-036",sec:"字音",w:"暫時",ti:0,zy:"ㄓㄢˋ"},
-        {no:37,id:"R02-037",sec:"字音",w:"驟雨",ti:0,zy:"ㄗㄡˋ"},
-        {no:38,id:"R02-038",sec:"字音",w:"綺麗",ti:0,zy:"ㄑㄧˇ"},
-        {no:39,id:"R02-039",sec:"字音",w:"叱吒風雲",ti:1,zy:"ㄓㄚˋ"},
-        {no:40,id:"R02-040",sec:"字音",w:"自怨自艾",ti:3,zy:"ㄧˋ"},
-        {no:41,id:"R02-041",sec:"字音",w:"茅塞頓開",ti:1,zy:"ㄙㄜˋ"},
-        {no:42,id:"R02-042",sec:"字音",w:"拙劣",ti:0,zy:"ㄓㄨㄛˊ"},
-        {no:43,id:"R02-043",sec:"字音",w:"驚濤駭浪",ti:2,zy:"ㄏㄞˋ"},
-        {no:44,id:"R02-044",sec:"字音",w:"居心叵測",ti:2,zy:"ㄆㄛˇ"},
-        {no:45,id:"R02-045",sec:"字音",w:"一曝十寒",ti:1,zy:"ㄆㄨˋ"},
-        {no:46,id:"R02-046",sec:"字音",w:"病入膏肓",ti:3,zy:"ㄏㄨㄤ"},
-        {no:47,id:"R02-047",sec:"字音",w:"庇護",ti:0,zy:"ㄅㄧˋ"},
-        {no:48,id:"R02-048",sec:"字音",w:"湍急",ti:0,zy:"ㄊㄨㄢ"},
-        {no:49,id:"R02-049",sec:"字音",w:"悼念",ti:0,zy:"ㄉㄠˋ"},
-        {no:50,id:"R02-050",sec:"字音",w:"龜裂",ti:0,zy:"ㄐㄩㄣ"},
-        {no:51,id:"R02-051",sec:"字形",w:"拜訪",ti:0,zy:"ㄅㄞˋ"},
-        {no:52,id:"R02-052",sec:"字形",w:"恭喜",ti:0,zy:"ㄍㄨㄥ"},
-        {no:53,id:"R02-053",sec:"字形",w:"旅客",ti:0,zy:"ㄌㄩˇ"},
-        {no:54,id:"R02-054",sec:"字形",w:"迎接",ti:0,zy:"ㄧㄥˊ"},
-        {no:55,id:"R02-055",sec:"字形",w:"觀察",ti:1,zy:"ㄔㄚˊ"},
-        {no:56,id:"R02-056",sec:"字形",w:"幫助",ti:0,zy:"ㄅㄤ"},
-        {no:57,id:"R02-057",sec:"字形",w:"真誠",ti:0,zy:"ㄓㄣ"},
-        {no:58,id:"R02-058",sec:"字形",w:"延續",ti:0,zy:"ㄧㄢˊ"},
-        {no:59,id:"R02-059",sec:"字形",w:"建築",ti:0,zy:"ㄐㄧㄢˋ"},
-        {no:60,id:"R02-060",sec:"字形",w:"照顧",ti:1,zy:"ㄍㄨˋ"},
-        {no:61,id:"R02-061",sec:"字形",w:"敬禮",ti:0,zy:"ㄐㄧㄥˋ"},
-        {no:62,id:"R02-062",sec:"字形",w:"導遊",ti:0,zy:"ㄉㄠˇ"},
-        {no:63,id:"R02-063",sec:"字形",w:"複雜",ti:0,zy:"ㄈㄨˋ"},
-        {no:64,id:"R02-064",sec:"字形",w:"補充",ti:0,zy:"ㄅㄨˇ"},
-        {no:65,id:"R02-065",sec:"字形",w:"鼓掌",ti:0,zy:"ㄍㄨˇ"},
-        {no:66,id:"R02-066",sec:"字形",w:"慶祝",ti:0,zy:"ㄑㄧㄥˋ"},
-        {no:67,id:"R02-067",sec:"字形",w:"康健",ti:0,zy:"ㄎㄤ"},
-        {no:68,id:"R02-068",sec:"字形",w:"幸福",ti:0,zy:"ㄒㄧㄥˋ"},
-        {no:69,id:"R02-069",sec:"字形",w:"感謝",ti:0,zy:"ㄍㄢˇ"},
-        {no:70,id:"R02-070",sec:"字形",w:"衛生",ti:0,zy:"ㄨㄟˋ"},
-        {no:71,id:"R02-071",sec:"字形",w:"名副其實",ti:1,zy:"ㄈㄨˋ"},
-        {no:72,id:"R02-072",sec:"字形",w:"墨守成規",ti:0,zy:"ㄇㄛˋ"},
-        {no:73,id:"R02-073",sec:"字形",w:"川流不息",ti:0,zy:"ㄔㄨㄢ"},
-        {no:74,id:"R02-074",sec:"字形",w:"美輪美奐",ti:1,zy:"ㄌㄨㄣˊ"},
-        {no:75,id:"R02-075",sec:"字形",w:"心曠神怡",ti:1,zy:"ㄎㄨㄤˋ"},
-        {no:76,id:"R02-076",sec:"字形",w:"出類拔萃",ti:3,zy:"ㄘㄨㄟˋ"},
-        {no:77,id:"R02-077",sec:"字形",w:"如火如荼",ti:3,zy:"ㄊㄨˊ"},
-        {no:78,id:"R02-078",sec:"字形",w:"鋌而走險",ti:0,zy:"ㄊㄧㄥˇ"},
-        {no:79,id:"R02-079",sec:"字形",w:"一籌莫展",ti:1,zy:"ㄔㄡˊ"},
-        {no:80,id:"R02-080",sec:"字形",w:"目不暇給",ti:2,zy:"ㄒㄧㄚˊ"},
-        {no:81,id:"R02-081",sec:"字形",w:"破釜沉舟",ti:1,zy:"ㄈㄨˇ"},
-        {no:82,id:"R02-082",sec:"字形",w:"一絲不苟",ti:3,zy:"ㄍㄡˇ"},
-        {no:83,id:"R02-083",sec:"字形",w:"肆無忌憚",ti:3,zy:"ㄉㄢˋ"},
-        {no:84,id:"R02-084",sec:"字形",w:"走投無路",ti:1,zy:"ㄊㄡˊ"},
-        {no:85,id:"R02-085",sec:"字形",w:"不屈不撓",ti:3,zy:"ㄋㄠˊ"},
-        {no:86,id:"R02-086",sec:"字形",w:"循序漸進",ti:0,zy:"ㄒㄩㄣˊ"},
-        {no:87,id:"R02-087",sec:"字形",w:"專心致志",ti:2,zy:"ㄓˋ"},
-        {no:88,id:"R02-088",sec:"字形",w:"世外桃源",ti:3,zy:"ㄩㄢˊ"},
-        {no:89,id:"R02-089",sec:"字形",w:"千鈞一髮",ti:1,zy:"ㄐㄩㄣ"},
-        {no:90,id:"R02-090",sec:"字形",w:"胸有成竹",ti:0,zy:"ㄒㄩㄥ"},
-        {no:91,id:"R02-091",sec:"字形",w:"迫在眉睫",ti:3,zy:"ㄐㄧㄝˊ"},
-        {no:92,id:"R02-092",sec:"字形",w:"震耳欲聾",ti:3,zy:"ㄌㄨㄥˊ"},
-        {no:93,id:"R02-093",sec:"字形",w:"別出心裁",ti:3,zy:"ㄘㄞˊ"},
-        {no:94,id:"R02-094",sec:"字形",w:"金碧輝煌",ti:1,zy:"ㄅㄧˋ"},
-        {no:95,id:"R02-095",sec:"字形",w:"朝氣蓬勃",ti:2,zy:"ㄆㄥˊ"},
-        {no:96,id:"R02-096",sec:"字形",w:"義不容辭",ti:3,zy:"ㄘˊ"},
-        {no:97,id:"R02-097",sec:"字形",w:"徹底",ti:0,zy:"ㄔㄜˋ"},
-        {no:98,id:"R02-098",sec:"字形",w:"鍛鍊",ti:0,zy:"ㄉㄨㄢˋ"},
-        {no:99,id:"R02-099",sec:"字形",w:"嫉妒",ti:0,zy:"ㄐㄧˊ"},
-        {no:100,id:"R02-100",sec:"字形",w:"脾氣",ti:0,zy:"ㄆㄧˊ"}
+        {no:22,id:"R02-022",sec:"字音",w:"幾乎",ti:0,zy:"ㄐㄧ"},
+        {no:23,id:"R02-023",sec:"字音",w:"眼眶",ti:1,zy:"ㄎㄨㄤ"},
+        {no:24,id:"R02-024",sec:"字音",w:"朽木",ti:0,zy:"ㄒㄧㄡˇ"},
+        {no:25,id:"R02-025",sec:"字音",w:"溪畔",ti:1,zy:"ㄆㄢˋ"},
+        {no:26,id:"R02-026",sec:"字音",w:"誠懇",ti:1,zy:"ㄎㄣˇ"},
+        {no:27,id:"R02-027",sec:"字音",w:"撈魚",ti:0,zy:"ㄌㄠ"},
+        {no:28,id:"R02-028",sec:"字音",w:"敲門",ti:0,zy:"ㄑㄧㄠ"},
+        {no:29,id:"R02-029",sec:"字音",w:"牛乳",ti:1,zy:"ㄖㄨˇ"},
+        {no:30,id:"R02-030",sec:"字音",w:"螃蟹",ti:1,zy:"ㄒㄧㄝˋ"},
+        {no:31,id:"R02-031",sec:"字音",w:"疼愛",ti:0,zy:"ㄊㄥˊ"},
+        {no:32,id:"R02-032",sec:"字音",w:"敬佩",ti:1,zy:"ㄆㄟˋ"},
+        {no:33,id:"R02-033",sec:"字音",w:"地毯",ti:1,zy:"ㄊㄢˇ"},
+        {no:34,id:"R02-034",sec:"字音",w:"親吻",ti:1,zy:"ㄨㄣˇ"},
+        {no:35,id:"R02-035",sec:"字音",w:"即興表演",ti:0,zy:"ㄐㄧˊ"},
+        {no:36,id:"R02-036",sec:"字音",w:"引擎",ti:1,zy:"ㄑㄧㄥˊ"},
+        {no:37,id:"R02-037",sec:"字音",w:"蛤蠣",ti:0,zy:"ㄍㄜˊ"},
+        {no:38,id:"R02-038",sec:"字音",w:"話匣子",ti:1,zy:"ㄒㄧㄚˊ"},
+        {no:39,id:"R02-039",sec:"字音",w:"落枕",ti:0,zy:"ㄌㄠˋ"},
+        {no:40,id:"R02-040",sec:"字音",w:"粗獷豪放",ti:1,zy:"ㄍㄨㄤˇ"},
+        {no:41,id:"R02-041",sec:"字音",w:"巷弄",ti:0,zy:"ㄒㄧㄤˋ"},
+        {no:42,id:"R02-042",sec:"字音",w:"逾時不候",ti:0,zy:"ㄩˊ"},
+        {no:43,id:"R02-043",sec:"字音",w:"拗口難讀",ti:0,zy:"ㄠˋ"},
+        {no:44,id:"R02-044",sec:"字音",w:"成績殿後",ti:2,zy:"ㄉㄧㄢˋ"},
+        {no:45,id:"R02-045",sec:"字音",w:"濫竽充數",ti:1,zy:"ㄩˊ"},
+        {no:46,id:"R02-046",sec:"字音",w:"狩獵",ti:0,zy:"ㄕㄡˋ"},
+        {no:47,id:"R02-047",sec:"字音",w:"光暈",ti:1,zy:"ㄩㄣˋ"},
+        {no:48,id:"R02-048",sec:"字音",w:"伏案打盹",ti:3,zy:"ㄉㄨㄣˇ"},
+        {no:49,id:"R02-049",sec:"字音",w:"腳踝扭傷",ti:1,zy:"ㄏㄨㄞˊ"},
+        {no:50,id:"R02-050",sec:"字音",w:"道路泥濘",ti:3,zy:"ㄋㄧㄥˋ"},
+        {no:51,id:"R02-051",sec:"字形",w:"築巢",ti:0,zy:"ㄓㄨˊ"},
+        {no:52,id:"R02-052",sec:"字形",w:"燦爛",ti:0,zy:"ㄘㄢˋ"},
+        {no:53,id:"R02-053",sec:"字形",w:"耀眼",ti:0,zy:"ㄧㄠˋ"},
+        {no:54,id:"R02-054",sec:"字形",w:"收穫",ti:1,zy:"ㄏㄨㄛˋ"},
+        {no:55,id:"R02-055",sec:"字形",w:"一束花",ti:1,zy:"ㄕㄨˋ"},
+        {no:56,id:"R02-056",sec:"字形",w:"炒菜",ti:0,zy:"ㄔㄠˇ"},
+        {no:57,id:"R02-057",sec:"字形",w:"陷入",ti:0,zy:"ㄒㄧㄢˋ"},
+        {no:58,id:"R02-058",sec:"字形",w:"謹慎",ti:0,zy:"ㄐㄧㄣˇ"},
+        {no:59,id:"R02-059",sec:"字形",w:"攀岩",ti:0,zy:"ㄆㄢ"},
+        {no:60,id:"R02-060",sec:"字形",w:"古堡",ti:1,zy:"ㄅㄠˇ"},
+        {no:61,id:"R02-061",sec:"字形",w:"鄰居",ti:0,zy:"ㄌㄧㄣˊ"},
+        {no:62,id:"R02-062",sec:"字形",w:"陪伴",ti:0,zy:"ㄆㄟˊ"},
+        {no:63,id:"R02-063",sec:"字形",w:"避免",ti:0,zy:"ㄅㄧˋ"},
+        {no:64,id:"R02-064",sec:"字形",w:"諒解",ti:0,zy:"ㄌㄧㄤˋ"},
+        {no:65,id:"R02-065",sec:"字形",w:"窗戶",ti:0,zy:"ㄔㄨㄤ"},
+        {no:66,id:"R02-066",sec:"字形",w:"鴕鳥",ti:0,zy:"ㄊㄨㄛˊ"},
+        {no:67,id:"R02-067",sec:"字形",w:"幫忙",ti:0,zy:"ㄅㄤ"},
+        {no:68,id:"R02-068",sec:"字形",w:"趕快",ti:0,zy:"ㄍㄢˇ"},
+        {no:69,id:"R02-069",sec:"字形",w:"外套",ti:1,zy:"ㄊㄠˋ"},
+        {no:70,id:"R02-070",sec:"字形",w:"苦惱",ti:1,zy:"ㄋㄠˇ"},
+        {no:71,id:"R02-071",sec:"字形",w:"烤肉",ti:0,zy:"ㄎㄠˇ"},
+        {no:72,id:"R02-072",sec:"字形",w:"橡皮擦",ti:0,zy:"ㄒㄧㄤˋ"},
+        {no:73,id:"R02-073",sec:"字形",w:"農村",ti:1,zy:"ㄘㄨㄣ"},
+        {no:74,id:"R02-074",sec:"字形",w:"禮貌",ti:1,zy:"ㄇㄠˋ"},
+        {no:75,id:"R02-075",sec:"字形",w:"海市蜃樓",ti:2,zy:"ㄕㄣˋ"}
       ]
     };
 
-    const HIGHLIGHT_NOS = new Set([1, 3, 11, 22, 23, 27, 31, 37, 40, 45, 50, 51, 58, 71, 77, 78]);
+    const HIGHLIGHT_NOS = new Set([1, 2, 3, 4, 5, 33, 43, 47, 54, 55, 56, 87, 92, 93, 97]);
 
     let currentMode = "a3";
     let showAnswerSheet = true;
+    let showNotesSheet = true;
 
     function renderVerticalZhuyin(zy) {
       let rest = zy;
@@ -827,19 +824,17 @@
       const r1 = items.slice(0, 25);
       const r2 = items.slice(25, 50);
       const r3 = items.slice(50, 75);
-      const r4 = items.slice(75, 100);
       const typeTag = isAnswer ? "ANS" : "TEST";
 
       if (currentMode === "a3") {
         const rows = [
           buildRowHtml(r1, "cols-25", isAnswer, "甲、字音部分（1～25）"),
           buildRowHtml(r2, "cols-25", isAnswer, "甲、字音部分（26～50）"),
-          buildRowHtml(r3, "cols-25", isAnswer, "乙、字形部分（51～75）"),
-          buildRowHtml(r4, "cols-25", isAnswer, "乙、字形部分（76～100）")
+          buildRowHtml(r3, "cols-25", isAnswer, "乙、字形部分（51～75）")
         ].join("");
         return createSheetWrapper(
           "size-a3",
-          `R02-${typeTag}｜A3 原尺寸`,
+          `R02-${typeTag}｜A3 原尺寸（75 題）`,
           `${buildSidebar(isAnswer, "all", "")}<div class="grid-area">${rows}</div>`,
           null
         );
@@ -860,7 +855,6 @@
           `R02-${typeTag}-P2｜A4 乙部字形`,
           `${buildSidebar(isAnswer, "字形", "（乙部）")}<div class="grid-area">
             ${buildRowHtml(r3, "cols-25", isAnswer, "乙、字形部分（51～75）")}
-            ${buildRowHtml(r4, "cols-25", isAnswer, "乙、字形部分（76～100）")}
           </div>`,
           null
         );
@@ -871,15 +865,13 @@
       const rightRows = [
         buildRowHtml(r1.slice(0, 13), "cols-13", isAnswer, "甲、字音（1～13）"),
         buildRowHtml(r2.slice(0, 13), "cols-13", isAnswer, "甲、字音（26～38）"),
-        buildRowHtml(r3.slice(0, 13), "cols-13", isAnswer, "乙、字形（51～63）"),
-        buildRowHtml(r4.slice(0, 13), "cols-13", isAnswer, "乙、字形（76～88）")
+        buildRowHtml(r3.slice(0, 13), "cols-13", isAnswer, "乙、字形（51～63）")
       ].join("");
 
       const leftRows = [
         buildRowHtml(r1.slice(13, 25), "cols-12", isAnswer, "甲、字音（14～25）"),
         buildRowHtml(r2.slice(13, 25), "cols-12", isAnswer, "甲、字音（39～50）"),
-        buildRowHtml(r3.slice(13, 25), "cols-12", isAnswer, "乙、字形（64～75）"),
-        buildRowHtml(r4.slice(13, 25), "cols-12", isAnswer, "乙、字形（89～100）")
+        buildRowHtml(r3.slice(13, 25), "cols-12", isAnswer, "乙、字形（64～75）")
       ].join("");
 
       const rightSheet = createSheetWrapper(
@@ -897,6 +889,48 @@
       );
 
       return rightSheet + leftSheet;
+    }
+
+    function buildMatrixTable(startIdx, totalCount) {
+      const colSize = totalCount / 5;
+      const cols = [0, 1, 2, 3, 4].map(i => ({
+        start: startIdx + i * colSize + 1,
+        end: startIdx + (i + 1) * colSize
+      }));
+
+      const headerCells = cols.map(c => `<th>題號</th><th>${c.start}～${c.end}</th>`).join("");
+      let rowsHtml = "";
+      for (let r = 0; r < colSize; r++) {
+        let tds = "";
+        for (let c = 0; c < 5; c++) {
+          const item = ROUND_02.items[startIdx + c * colSize + r];
+          const ansText = item.sec === "字音" ? item.zy : item.w[item.ti];
+          tds += `<td><b>${item.no}</b></td><td><span class="matrix-word">${item.w}</span> → <span class="matrix-ans">${ansText}</span></td>`;
+        }
+        rowsHtml += `<tr>${tds}</tr>`;
+      }
+      return `<table class="ans-matrix"><thead><tr>${headerCells}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    }
+
+    function renderNotesSheet() {
+      return `
+        <section class="notes-sheet">
+          <h2>📋 【第 2 回｜R02】快速對答矩陣與易錯補充說明（平日卷 B・75 題）</h2>
+          <h3>甲、國字正音解答（1～50 題）</h3>
+          ${buildMatrixTable(0, 50)}
+          <h3>乙、國字正體解答（51～75 題）</h3>
+          ${buildMatrixTable(50, 25)}
+          <div class="tips-box">
+            <strong>💡 本回易錯重點提醒（家長複習參考）：</strong>
+            <ul>
+              <li><strong>康軒課內高頻破音字（#1～#3、#8）：</strong>「歪打正著」讀 <code>ㄓㄠˊ</code>；「答應」讀一聲 <code>ㄉㄚ</code>（答案讀 <code>ㄉㄚˊ</code>）；「嫩葉」標準音讀 <code>ㄋㄣˋ</code>（不可讀成 ㄋㄨㄣˋ）。</li>
+              <li><strong>三年級競賽必考標準音（#21、#23、#35、#37、#40、#47）：</strong>「友誼」讀四聲 <code>ㄧˋ</code>；「眼眶」讀一聲 <code>ㄎㄨㄤ</code>；「即興表演」的「即」讀二聲 <code>ㄐㄧˊ</code>；「蛤蠣」讀 <code>ㄍㄜˊ</code>；「粗獷豪放」讀 <code>ㄍㄨㄤˇ</code>（非曠）；「光暈」讀四聲 <code>ㄩㄣˋ</code>。</li>
+              <li><strong>部件細節與容易寫錯字（#51、#54、#58）：</strong>「築巢」下面是「木」字底（非「筑」）；「收穫」是禾部（非犭部「獲」）；「謹慎」是言部＋「堇」。</li>
+              <li><strong>市賽字形辨析（#74、#75）：</strong>「禮貌」左邊是 <code>豸</code>（兩撇）＋「白＋儿」；「海市蜃樓」上面是「辰」、下面是「虫」（不可漏寫虫部或誤作「腎」）。</li>
+            </ul>
+          </div>
+        </section>
+      `;
     }
 
     function updateDynamicPageCss() {
@@ -917,6 +951,9 @@
       if (showAnswerSheet) {
         html += renderSheetsByMode(true);
       }
+      if (showNotesSheet) {
+        html += renderNotesSheet();
+      }
       container.innerHTML = html;
     }
 
@@ -934,6 +971,14 @@
       showAnswerSheet = !showAnswerSheet;
       ansBtn.classList.toggle("active", showAnswerSheet);
       ansBtn.textContent = `含視覺解答卷：${showAnswerSheet ? "開啟" : "關閉"}`;
+      renderAll();
+    });
+
+    const notesBtn = document.getElementById("toggle-notes-sheet");
+    notesBtn.addEventListener("click", () => {
+      showNotesSheet = !showNotesSheet;
+      notesBtn.classList.toggle("active", showNotesSheet);
+      notesBtn.textContent = `含文字對照表：${showNotesSheet ? "開啟" : "關閉"}`;
       renderAll();
     });
 
