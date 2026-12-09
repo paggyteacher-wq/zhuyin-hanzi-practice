@@ -99,18 +99,36 @@
     .round-list h2 { margin: 0 0 12px; font-size: 18px; color: #0f172a; }
     .round-row {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 14px;
       padding: 12px 14px;
       border: 1px solid #e2e8f0;
       border-radius: 12px;
       background: #f8fafc;
       margin-bottom: 10px;
     }
+    .round-row > div:first-child {
+      flex: 1;
+      min-width: 0;
+    }
     .round-row:last-child { margin-bottom: 0; }
-    .round-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .round-actions {
+      display: flex;
+      flex-shrink: 0;
+      gap: 8px;
+      margin-left: auto;
+    }
+    @media (max-width: 640px) {
+      .round-row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .round-actions {
+        margin-left: 0;
+        flex-wrap: wrap;
+      }
+    }
   </style>
 </head>
 <body>
