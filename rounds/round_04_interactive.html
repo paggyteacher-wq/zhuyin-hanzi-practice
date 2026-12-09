@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【第 4 回｜R04】國小三年級字音字形互動練習器（平日卷 B）</title>
+  <style>
+    :root {
+      --bg: #f0f7ff;
+      --card: #ffffff;
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --accent: #f59e0b;
+      --ok: #16a34a;
+      --ok-bg: #dcfce7;
+      --err: #dc2626;
+      --err-bg: #fee2e2;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --kai: "DFKai-SB", "BiauKai", "標楷體", "TW-Kai", serif;
+      --ui: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: var(--ui);
+      background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 45%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    .app-shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .top-header {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 16px 20px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.08);
+      border: 1px solid #dbeafe;
+      margin-bottom: 14px;
+    }
+
+    .header-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #1e3a8a;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .pill.warn { background: #fef3c7; color: #92400e; }
+    .pill.danger { background: #fee2e2; color: #991b1b; }
+    .pill.success { background: #dcfce7; color: #166534; }
+
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .stat-label { font-size: 12px; color: var(--muted); }
+    .stat-value { font-size: 18px; font-weight: 800; color: #0f172a; margin-top: 2px; }
+
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #3b82f6, #10b981);
+      transition: width 0.25s ease;
+    }
+
+    .export-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      font-family: var(--ui);
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      font-weight: 700;
+      transition: transform 0.08s ease, background 0.15s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 13px;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .btn-sm:hover { background: #dbeafe; }
+    .btn-sm.amber { background: #fffbeb; color: #b45309; border-color: #fde68a; }
+    .btn-sm.amber:hover { background: #fef3c7; }
+    .btn-sm.gray { background: #f1f5f9; color: #475569; border-color: #cbd5e1; }
+
+    /* 六大關卡標籤列 */
+    .mode-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 10px 14px;
+      font-size: 14px;
+      background: #fff;
+      color: #334155;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+      box-shadow: 0 3px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .tab-count {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.08);
+    }
+
+    .tab-btn.active .tab-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    /* 主測驗卡片 */
+    .stage-card {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      border: 1px solid #e2e8f0;
+    }
+
+    .q-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px dashed #cbd5e1;
+    }
+
+    .q-nav-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .word-stage {
+      text-align: center;
+      padding: 18px 14px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .word-display {
+      font-family: var(--kai);
+      font-size: 46px;
+      letter-spacing: 8px;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .word-display .hl-char {
+      color: #1d4ed8;
+      border-bottom: 3px solid #1d4ed8;
+      padding-bottom: 2px;
+    }
+
+    .word-display .zhuyin-blank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--kai);
+      background: #fef3c7;
+      color: #92400e;
+      padding: 6px 14px 6px 10px;
+      border-radius: 12px;
+      border: 2px dashed #f59e0b;
+      letter-spacing: 0;
+      vertical-align: middle;
+      min-width: 52px;
+      min-height: 58px;
+    }
+
+    /* 網頁直式注音元件 */
+    .zy-v {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--kai);
+      vertical-align: middle;
+      line-height: 1;
+      padding-right: 0.45em;
+    }
+
+    .zy-v-core {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .zy-v-dot {
+      font-size: 0.8em;
+      line-height: 0.45;
+      margin-bottom: 2px;
+      font-weight: 700;
+    }
+
+    .zy-v-syms {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-weight: 700;
+      line-height: 0.92;
+    }
+
+    .zy-v-tone {
+      position: absolute;
+      left: calc(100% + 1px);
+      bottom: 0;
+      font-size: 0.85em;
+      line-height: 1;
+      font-weight: 700;
+    }
+
+    .zy-v.lg { font-size: 16px; }
+    .zy-v.lg.len-3 { font-size: 14px; }
+    .zy-v.md { font-size: 19px; }
+    .zy-v.md.len-3 { font-size: 16px; }
+    .zy-v.sm { font-size: 13px; padding-right: 0.55em; }
+    .zy-v.sm.len-3 { font-size: 11.5px; }
+
+    .q-prompt {
+      font-size: 18px;
+      font-weight: 700;
+      color: #1e293b;
+      line-height: 1.5;
+    }
+
+    .cloze-box {
+      font-size: 19px;
+      line-height: 1.75;
+      color: #0f172a;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-top: 10px;
+      text-align: left;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 600px) {
+      .options-grid { grid-template-columns: 1fr; }
+      .word-display { font-size: 36px; }
+    }
+
+    .opt-btn {
+      padding: 12px 14px;
+      min-height: 82px;
+      font-size: 24px;
+      font-family: var(--kai);
+      font-weight: 700;
+      background: #fff;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: #14532d;
+    }
+
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err);
+      color: #7f1d1d;
+    }
+
+    .opt-btn:disabled { cursor: default; }
+
+    /* 非死背即時解析區 */
+    .explain-card {
+      background: #f0fdf4;
+      border: 1.5px solid #86efac;
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 10px;
+      display: none;
+    }
+
+    .explain-card.wrong-mode {
+      background: #fef2f2;
+      border-color: #fca5a5;
+    }
+
+    .explain-card.show { display: block; }
+
+    .explain-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .explain-item {
+      margin: 6px 0;
+      font-size: 15px;
+      line-height: 1.65;
+    }
+
+    .explain-item strong { color: #1e3a8a; }
+
+    /* 音義配對關卡 */
+    .match-board {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 680px) {
+      .match-board { grid-template-columns: 1fr; }
+    }
+
+    .match-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .match-tile {
+      padding: 14px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      text-align: left;
+      font-size: 15px;
+      line-height: 1.5;
+      min-height: 66px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .match-tile.left-tile {
+      font-family: var(--kai);
+      font-size: 24px;
+      font-weight: 700;
+      justify-content: center;
+    }
+
+    .match-tile.selected {
+      border-color: #2563eb;
+      background: #dbeafe;
+    }
+
+    .match-tile.matched {
+      border-color: #22c55e;
+      background: #dcfce7;
+      color: #166534;
+      opacity: 0.72;
+      cursor: default;
+    }
+
+    .match-tile.shake {
+      border-color: #dc2626;
+      background: #fee2e2;
+    }
+
+    /* 閃卡模式 */
+    .flashcard-wrap {
+      perspective: 1000px;
+      margin: 12px 0;
+    }
+
+    .flashcard {
+      background: #fff;
+      border: 2px solid #93c5fd;
+      border-radius: 18px;
+      padding: 26px 20px;
+      min-height: 260px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.1);
+    }
+
+    .flashcard.flipped {
+      background: #f8fafc;
+      border-color: #10b981;
+      align-items: stretch;
+      text-align: left;
+    }
+
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 16px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 18px;
+      font-size: 15px;
+    }
+    .btn-primary:hover { background: var(--primary-dark); }
+
+    .btn-outline {
+      background: #fff;
+      color: #334155;
+      border: 1.5px solid #cbd5e1;
+      padding: 9px 16px;
+      font-size: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="top-header">
+      <div class="header-row">
+        <div class="brand">
+          <h1>🎯 【第 4 回｜R04】字音字形互動理解練習器</h1>
+          <span class="pill">平日卷 B：每日 75 題考前練習</span>
+        </div>
+        <div class="export-row">
+          <button class="btn-sm" id="btn-shuffle-order">🔀 重新洗牌題序</button>
+          <button class="btn-sm" id="btn-copy-errors">📋 複製錯題編碼清單</button>
+          <button class="btn-sm amber" id="btn-download-errors">💾 下載錯題 JSON（供匯入錯題庫）</button>
+        </div>
+      </div>
+
+      <div class="stats-bar">
+        <div class="stat-box">
+          <div class="stat-label">本回練習進度</div>
+          <div class="stat-value" id="stat-done">0 / 75</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">初次作答正確率</div>
+          <div class="stat-value" id="stat-acc">--</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">目前錯題本題數</div>
+          <div class="stat-value" id="stat-err" style="color:#dc2626;">0 題</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">閃卡已熟練</div>
+          <div class="stat-value" id="stat-mastered" style="color:#16a34a;">0 題</div>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </header>
+
+    <nav class="mode-tabs" id="mode-tabs"></nav>
+    <section class="stage-card" id="stage-card"></section>
+
+    <footer style="margin-top:22px;padding:12px 16px;border-radius:12px;background:#f8fafc;border:1px dashed #cbd5e1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#64748b;">
+      <span>🛡️ 家長管理區（防誤觸鎖已開啟：需輸入驗證碼 <code>0000</code> 才可重置）</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button class="btn-sm" id="btn-restore-backup" style="display:none;background:#fef3c7;color:#92400e;border:1px solid #fde68a;">↩️ 復原上次清除前紀錄</button>
+        <button class="btn-sm gray" id="btn-reset" style="font-size:12px;padding:5px 10px;">🔄 重置進度（家長專用）</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const ROUND_04_DATA = [
+      {"id":"R04-001","questionNo":1,"section":"字音","sourceTag":"康軒國語課本（3上第8課）","category":"同音字判斷","word":"駐守","targetIndex":0,"targetChar":"駐","targetZhuyin":"ㄓㄨˋ","question":"詞語「駐守」中的「駐」，正確讀音是什麼？","options":["ㄓㄨˋ","ㄓㄨˇ","ㄗㄨˋ","ㄓㄨ"],"answer":"ㄓㄨˋ","clozeSentence":"古代荷蘭人曾在安平古堡（　）守，使那裡成為重要的軍事據點。","meaning":"軍隊停留在某地進行守衛。（教育部《國語辭典簡編本》）","memoryTip":"「駐」讀捲舌四聲「ㄓㄨˋ」（駐守、進駐），跟「居住」的「住」同音，左邊是「馬」部代表騎兵駐紮。","exampleSentence":"英勇的衛兵日夜駐守在港口旁，保護國家的海上安全。"},
+      {"id":"R04-002","questionNo":2,"section":"字音","sourceTag":"康軒國語課本（3上第8課）","category":"破音字判斷","word":"瞭望臺","targetIndex":0,"targetChar":"瞭","targetZhuyin":"ㄌㄧㄠˋ","question":"詞語「瞭望臺」中的「瞭」，正確讀音是什麼？","options":["ㄌㄧㄠˋ","ㄌㄧㄠˇ","ㄌㄧㄠˊ","ㄌㄠˋ"],"answer":"ㄌㄧㄠˋ","clozeSentence":"登上安平古堡高高的（　）望臺往四面遠望，可以看見美麗的風景。","meaning":"建在高處供人向遠處眺望的建築。","memoryTip":"高頻破音字！「明瞭、一覽無遺」的「瞭」讀三聲「ㄌㄧㄠˇ」；而用眼睛從高處往遠看（瞭望、瞭望臺）要讀四聲「ㄌㄧㄠˋ」！","exampleSentence":"森林護管員站在瞭望臺上觀察山區是否有煙霧冒出。"},
+      {"id":"R04-003","questionNo":3,"section":"字音","sourceTag":"康軒國語課本（3上第8課）","category":"破音字判斷","word":"荷蘭人","targetIndex":0,"targetChar":"荷","targetZhuyin":"ㄏㄜˊ","question":"詞語「荷蘭人」中的「荷」，正確讀音是什麼？","options":["ㄏㄜˊ","ㄏㄜˇ","ㄏㄜˋ","ㄏㄨㄛˋ"],"answer":"ㄏㄜˊ","clozeSentence":"安平古堡最早的古城牆，是由三百多年前的（　）蘭人建造的。","meaning":"歐洲西北部的國家「荷蘭」的人民。（教育部《國語辭典簡編本》）","memoryTip":"「荷」有兩個音：國名「荷蘭」和「荷花」讀二聲「ㄏㄜˊ」；表示肩負重擔（負荷、荷鋤歸）才讀四聲「ㄏㄜˋ」！","exampleSentence":"每年春天鬱金香盛開時，總讓許多人聯想到美麗的風車國度荷蘭人。"},
+      {"id":"R04-004","questionNo":4,"section":"字音","sourceTag":"康軒國語課本（3上第9課）","category":"同音字判斷","word":"溼地","targetIndex":0,"targetChar":"溼","targetZhuyin":"ㄕ","question":"詞語「溼地」中的「溼」，正確讀音是什麼？","options":["ㄙ","ㄒㄧ","ㄕˋ","ㄕ"],"answer":"ㄕ","clozeSentence":"居住在花蓮馬太鞍（　）地的阿美族人，懂得運用自然地形打造魚屋。","meaning":"常年積水或潮溼、富有多樣生態的土地。（教育部《國語辭典簡編本》）","memoryTip":"「溼」讀捲舌一聲「ㄕ」（溼地、潮溼），注意不要讀成平舌音「ㄙ」或「ㄒㄧ」！","exampleSentence":"每年冬天，高美溼地都會吸引許多遠道而來的候鳥棲息。"},
+      {"id":"R04-005","questionNo":5,"section":"字音","sourceTag":"康軒國語課本（3上第9課）","category":"語境填空","word":"生態","targetIndex":1,"targetChar":"態","targetZhuyin":"ㄊㄞˋ","question":"詞語「生態」中的「態」，正確讀音是什麼？","options":["ㄊㄞˋ","ㄊㄞˇ","ㄉㄞˋ","ㄊㄞ"],"answer":"ㄊㄞˋ","clozeSentence":"「巴拉告」這種聰明的捕魚方式，讓大自然的生（　）能夠生生不息。","meaning":"生物在自然環境中生存與繁衍的狀態與關聯。（教育部《國語辭典簡編本》）","memoryTip":"「態」讀四聲「ㄊㄞˋ」（生態、態度），上面是「能」、下面是「心」。","exampleSentence":"我們要愛護河川不亂丟垃圾，才能保護水裡豐富的生態。"},
+      {"id":"R04-006","questionNo":6,"section":"字音","sourceTag":"康軒國語課本（3下第6課）","category":"音義配對","word":"素描","targetIndex":1,"targetChar":"描","targetZhuyin":"ㄇㄧㄠˊ","question":"詞語「素描」中的「描」，正確讀音是什麼？","options":["ㄇㄧㄠˇ","ㄇㄧㄠˊ","ㄇㄧㄠˋ","ㄇㄠˊ"],"answer":"ㄇㄧㄠˊ","clozeSentence":"美術課時，老師教我們用鉛筆練習靜物的素（　）。","meaning":"單純使用鉛筆、炭筆等單色工具表現物體輪廓與明暗的繪畫。（教育部《國語辭典簡編本》）","memoryTip":"課本「我會認字」：「描」是提手旁「扌」＋「苗」，讀二聲「ㄇㄧㄠˊ」（素描、掃描），別忘記介音「ㄧ」！","exampleSentence":"上素描課時，哥哥把桌上的蘋果畫得立體又生動。"},
+      {"id":"R04-007","questionNo":7,"section":"字音","sourceTag":"康軒國語課本（3下第6課）","category":"語境填空","word":"禮券","targetIndex":1,"targetChar":"券","targetZhuyin":"ㄑㄩㄢˋ","question":"詞語「禮券」中的「券」，正確讀音是什麼？","options":["ㄐㄩㄢˋ","ㄐㄩㄢˇ","ㄑㄩㄢˋ","ㄑㄩㄢˊ"],"answer":"ㄑㄩㄢˋ","clozeSentence":"這家書店正舉辦週年慶活動，只要填寫問卷就會贈送一張五十元禮（　）。","meaning":"用來當作禮品並可折抵消費金額的憑證。（教育部《國語辭典簡編本》）","memoryTip":"課本大考題！「刀」字底的「券（禮券、優待券、入場券）」讀送氣音「ㄑㄩㄢˋ」；「卷（問卷、考卷）」才是「ㄐㄩㄢˋ」！","exampleSentence":"學校運動會獲得團體總錦標的班級，得到了一張文具店禮券。"},
+      {"id":"R04-008","questionNo":8,"section":"字音","sourceTag":"康軒國語課本（3下第6課）","category":"同音字判斷","word":"周圍","targetIndex":0,"targetChar":"周","targetZhuyin":"ㄓㄡ","question":"詞語「周圍」中的「周」，正確讀音是什麼？","options":["ㄓㄡˋ","ㄓㄨ","ㄗㄡ","ㄓㄡ"],"answer":"ㄓㄡ","clozeSentence":"掃描旅遊地圖上的條碼後，（　）圍的美食餐廳與旅店馬上一清二楚。","meaning":"四周、環繞中心的外圍。（教育部《國語辭典簡編本》）","memoryTip":"「周」讀捲舌一聲「ㄓㄡ」（周圍、圓周率），裡面是「土＋口」，不可寫成「吉」。","exampleSentence":"校慶操場的周圍插滿了彩色旗幟，顯得格外熱鬧。"},
+      {"id":"R04-009","questionNo":9,"section":"字音","sourceTag":"康軒國語課本（3下第7課）","category":"音義配對","word":"抬頭","targetIndex":0,"targetChar":"抬","targetZhuyin":"ㄊㄞˊ","question":"詞語「抬頭」中的「抬」，正確讀音是什麼？","options":["ㄊㄞˊ","ㄊㄞˋ","ㄉㄞ","ㄊㄞˇ"],"answer":"ㄊㄞˊ","clozeSentence":"走進初夏的山林裡，只要（　）頭往上看，就能發現雪白的油桐花開滿樹梢。","meaning":"把頭舉起來往上望。（教育部《國語辭典簡編本》）","memoryTip":"「抬」讀二聲「ㄊㄞˊ」（抬頭、抬桌子），跟「臺灣」的「臺」同音！","exampleSentence":"夜晚我一抬頭看天空，就見到又圓又亮的滿月高高掛著。"},
+      {"id":"R04-010","questionNo":10,"section":"字音","sourceTag":"康軒國語課本（3下第7課）","category":"同音字判斷","word":"一簇簇","targetIndex":1,"targetChar":"簇","targetZhuyin":"ㄘㄨˋ","question":"詞語「一簇簇」中的「簇」，正確讀音是什麼？","options":["ㄗㄨˊ","ㄘㄨˋ","ㄔㄨˋ","ㄘㄨ"],"answer":"ㄘㄨˋ","clozeSentence":"陽光照耀下，一（　）（　）的雪白花朵像新娘穿著發亮的白色禮服。","meaning":"形容一群群聚集叢生在一起的樣子。（教育部《國語辭典簡編本》）","memoryTip":"「簇」是竹部＋「族（ㄗㄨˊ）」，但是合起來要改讀平舌送氣四聲「ㄘㄨˋ」（一簇簇、花團錦簇）喔！","exampleSentence":"公園山坡上盛開著一簇簇金黃色的向日葵，非常耀眼。"},
+      {"id":"R04-011","questionNo":11,"section":"字音","sourceTag":"康軒國語課本（3下第7課）","category":"語境填空","word":"花蕊","targetIndex":1,"targetChar":"蕊","targetZhuyin":"ㄖㄨㄟˇ","question":"詞語「花蕊」中的「蕊」，正確讀音是什麼？","options":["ㄒㄧㄣ","ㄌㄨㄟˇ","ㄖㄨㄟˋ","ㄖㄨㄟˇ"],"answer":"ㄖㄨㄟˇ","clozeSentence":"五片雪白的小花瓣中間，淡紅色的花（　）上頭沾著黃色的花粉。","meaning":"花朵中央用來繁殖的部分，分為雄蕊與雌蕊。（教育部《國語辭典簡編本》）","memoryTip":"大魔王！上面「艹」＋下面三個「心」＝「蕊」，讀捲舌三聲「ㄖㄨㄟˇ」（花蕊、雄蕊），跟「心（ㄒㄧㄣ）」音完全不同！","exampleSentence":"勤勞的小蜜蜂一早就飛到花蕊上採集花蜜。"},
+      {"id":"R04-012","questionNo":12,"section":"字音","sourceTag":"康軒國語課本（3下第7課）","category":"同音字判斷","word":"萬花筒","targetIndex":2,"targetChar":"筒","targetZhuyin":"ㄊㄨㄥˇ","question":"詞語「萬花筒」中的「筒」，正確讀音是什麼？","options":["ㄊㄨㄥˊ","ㄉㄨㄥˋ","ㄊㄨㄥ","ㄊㄨㄥˇ"],"answer":"ㄊㄨㄥˇ","clozeSentence":"轉動手中的萬花（　），透過小孔就能看見千變萬化的彩色幾何圖案。","meaning":"內裝三稜鏡與彩色碎紙，轉動時會顯現對稱花樣的玩具管筒。（教育部《國語辭典簡編本》）","memoryTip":"課本「同」家族認字：「同」讀 ㄊㄨㄥˊ；加「竹」成「筒」改讀三聲「ㄊㄨㄥˇ」（萬花筒、筆筒、郵筒）！","exampleSentence":"自然課教我們自己動手做萬花筒，大家玩得不亦樂乎。"},
+      {"id":"R04-013","questionNo":13,"section":"字音","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"早晨","targetIndex":1,"targetChar":"晨","targetZhuyin":"ㄔㄣˊ","question":"詞語「早晨」中的「晨」，正確讀音是什麼？","options":["ㄔㄣˊ","ㄔㄥˊ","ㄗㄠˇ","ㄔㄣˇ"],"answer":"ㄔㄣˊ","clozeSentence":"夏天早（　）的陽光特別柔和，很適合跟爺爺一起到公園做體操。","meaning":"天剛亮不久、清晨的時候。（教育部《國語辭典簡編本》）","memoryTip":"「晨」韻母是前鼻音「ㄣ」不是「ㄥ」，讀「ㄔㄣˊ」（早晨、晨光、清晨），上面「日」＋下面「辰（ㄔㄣˊ）」。","exampleSentence":"早晨的葉片上掛滿晶瑩剔透的露珠，在陽光下閃閃發亮。"},
+      {"id":"R04-014","questionNo":14,"section":"字音","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"自私","targetIndex":1,"targetChar":"私","targetZhuyin":"ㄙ","question":"詞語「自私」中的「私」，正確讀音是什麼？","options":["ㄕ","ㄙ","ㄙˇ","ㄙˋ"],"answer":"ㄙ","clozeSentence":"班級公用的積木應該輪流分享，不能因為自（　）而全部藏起來。","meaning":"只顧及自己利益，不替別人著想。（教育部《國語辭典簡編本》）","memoryTip":"「私」讀平舌一聲「ㄙ」（自私、無私、私密），不要讀成捲舌音「ㄕ」！","exampleSentence":"大家互相幫助而不自私，班上的氣氛才會越來越好。"},
+      {"id":"R04-015","questionNo":15,"section":"字音","sourceTag":"分年級卷（三年級）","category":"同音字判斷","word":"命令","targetIndex":0,"targetChar":"命","targetZhuyin":"ㄇㄧㄥˋ","question":"詞語「命令」中的「命」，正確讀音是什麼？","options":["ㄇㄧㄣˋ","ㄇㄧㄥˊ","ㄇㄧㄥˋ","ㄌㄧㄥˋ"],"answer":"ㄇㄧㄥˋ","clozeSentence":"體育老師吹哨發號，大家聽從（　）令立刻整隊排好。","meaning":"上級對下級所發出的指示與要求。（教育部《國語辭典簡編本》）","memoryTip":"「命」韻母為後鼻音「ㄥ」，讀四聲「ㄇㄧㄥˋ」（命令、生命），不要受地方口音影響讀成前鼻音「ㄇㄧㄣˋ」。","exampleSentence":"小狗聽懂主人的口頭命令後，立刻乖乖坐了下來。"},
+      {"id":"R04-016","questionNo":16,"section":"字音","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"護士","targetIndex":1,"targetChar":"士","targetZhuyin":"ㄕˋ","question":"詞語「護士」中的「士」，正確讀音是什麼？","options":["ㄙˋ","ㄕˇ","ㄕ","ㄕˋ"],"answer":"ㄕˋ","clozeSentence":"健康中心的護理師與護（　）阿姨總是親切地幫受傷同學擦藥包紮。","meaning":"協助醫師照顧病人健康的專業人員。（教育部《國語辭典簡編本》）","memoryTip":"「士」讀捲舌四聲「ㄕˋ」（護士、士兵），「士」上面一橫較長、下面一橫較短（「土」字剛好相反）。","exampleSentence":"打預防針的時候，護士阿姨溫柔地安慰緊張的小妹妹。"},
+      {"id":"R04-017","questionNo":17,"section":"字音","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"手術","targetIndex":1,"targetChar":"術","targetZhuyin":"ㄕㄨˋ","question":"詞語「手術」中的「術」，正確讀音是什麼？","options":["ㄕㄨˋ","ㄙㄨˋ","ㄕㄨˇ","ㄓㄨˊ"],"answer":"ㄕㄨˋ","clozeSentence":"爺爺的眼睛順利完成白內障手（　）後，看書報變得清楚多了。","meaning":"醫生利用醫療器械切除或修補病變部位的治療方法。（教育部《國語辭典簡編本》）","memoryTip":"「術」讀捲舌四聲「ㄕㄨˋ」（手術、美術、魔術）；行部中間是「术（沒有三點水的朮）」！","exampleSentence":"經過醫生精湛的手術治療，這隻受傷的小貓很快就恢復了健康。"},
+      {"id":"R04-018","questionNo":18,"section":"字音","sourceTag":"分年級卷（三年級）","category":"同音字判斷","word":"東港","targetIndex":1,"targetChar":"港","targetZhuyin":"ㄍㄤˇ","question":"詞語「東港」中的「港」，正確讀音是什麼？","options":["ㄐㄧㄤˇ","ㄍㄤˇ","ㄍㄤ","ㄒㄧㄤˋ"],"answer":"ㄍㄤˇ","clozeSentence":"屏東的東（　）以新鮮的漁獲和熱鬧的碼頭風光聞名全臺。","meaning":"位於屏東縣的著名漁港與鄉鎮名稱。（教育部《國語辭典簡編本》）","memoryTip":"「港」讀三聲「ㄍㄤˇ」（港口、漁港、東港），右邊是「巷」字旁但「巷（ㄒㄧㄤˋ）」與「港（ㄍㄤˇ）」聲母完全不同喔！","exampleSentence":"暑假我們去屏東東港搭船，順便在市場品嘗美味的櫻花蝦。"},
+      {"id":"R04-019","questionNo":19,"section":"字音","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"壁虎","targetIndex":1,"targetChar":"虎","targetZhuyin":"ㄏㄨˇ","question":"詞語「壁虎」中的「虎」，正確讀音是什麼？","options":["ㄈㄨˇ","ㄏㄨ","ㄏㄨˇ","ㄏㄨˋ"],"answer":"ㄏㄨˇ","clozeSentence":"夏夜窗戶紗窗外面常常能看見小壁（　）安靜地抓蚊子吃。","meaning":"一種常攀附在牆壁上捕食昆蟲的小型爬蟲類。（教育部《國語辭典簡編本》）","memoryTip":"「虎」讀三聲「ㄏㄨˇ」（壁虎、老虎），要注意「ㄏ」和「ㄈ」的聲母差別，別念成「ㄈㄨˇ」！","exampleSentence":"壁虎遇到危險時有時會斷掉尾巴逃跑，過一陣子還會再長出來。"},
+      {"id":"R04-020","questionNo":20,"section":"字音","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"享受","targetIndex":0,"targetChar":"享","targetZhuyin":"ㄒㄧㄤˇ","question":"詞語「享受」中的「享」，正確讀音是什麼？","options":["ㄏㄥ","ㄒㄧㄤ","ㄒㄧㄤˋ","ㄒㄧㄤˇ"],"answer":"ㄒㄧㄤˇ","clozeSentence":"小橘貓半睜著眼睛躺在沙發上，露出一副很（　）受的樣子。","meaning":"歡喜地體驗、領略某種美好的事物或感覺。（教育部《國語辭典簡編本》）","memoryTip":"「享」讀三聲「ㄒㄧㄤˇ」（享受、分享），下面是「子」而不是「了」（「了」是 亨 ㄏㄥ）！","exampleSentence":"假日午後泡壺熱茶在陽臺看故事書，是最棒的閱讀享受。"},
+      {"id":"R04-021","questionNo":21,"section":"字音","sourceTag":"分年級卷（三年級）","category":"同音字判斷","word":"補習","targetIndex":0,"targetChar":"補","targetZhuyin":"ㄅㄨˇ","question":"詞語「補習」中的「補」，正確讀音是什麼？","options":["ㄅㄨˇ","ㄆㄨˇ","ㄅㄨˋ","ㄈㄨˇ"],"answer":"ㄅㄨˇ","clozeSentence":"放學後，哥哥會留校參加數學（　）習課程，把不懂的單元弄清楚。","meaning":"在課餘時間補充學習課業知識。（教育部《國語辭典簡編本》）","memoryTip":"「補」讀無氣音三聲「ㄅㄨˇ」（補習、補充、修補）；記得左邊是「衤（衣部）」（兩點），像縫補衣服一樣。","exampleSentence":"不用盲目去補習，只要每天按部就班預習與複習就能進步神速。"},
+      {"id":"R04-022","questionNo":22,"section":"字音","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"木訥","targetIndex":1,"targetChar":"訥","targetZhuyin":"ㄋㄜˋ","question":"詞語「木訥」中的「訥」，正確讀音是什麼？","options":["ㄋㄚˋ","ㄋㄜˋ","ㄋㄟˋ","ㄌㄜˋ"],"answer":"ㄋㄜˋ","clozeSentence":"他平常個性雖然有些木（　）不善言辭，但寫起文章卻非常有文采。","meaning":"質樸老實，言語不善於表達。（教育部《國語辭典簡編本》）","memoryTip":"競賽超高頻字！「木訥」右邊雖然是「內（ㄋㄟˋ）」，但整個字標準讀音是「ㄋㄜˋ」（同「呢喃」聲符概念不同，必背：`ㄋㄜˋ`）！","exampleSentence":"這位新同學看來木訥害羞，其實只要聊起天文知識就非常健談。"},
+      {"id":"R04-023","questionNo":23,"section":"字音","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"慍色","targetIndex":0,"targetChar":"慍","targetZhuyin":"ㄩㄣˋ","question":"詞語「慍色」中的「慍」，正確讀音是什麼？","options":["ㄨㄣ","ㄨㄣˋ","ㄩㄣˋ","ㄩㄣˇ"],"answer":"ㄩㄣˋ","clozeSentence":"雖然被人誤解，但寬容的老師絲毫沒有露出（　）色，反而耐心說明清楚。","meaning":"心中懷有怨怒而顯現在臉上的神色。（教育部《國語辭典簡編本》）","memoryTip":"「慍」是豎心旁「忄」＋「昷（ㄨㄣ）」，但合起來不讀「ㄨㄣ」而是撮口音「ㄩㄣˋ」（慍色、不慍不火）！","exampleSentence":"面對別人無理的批評，他不露慍色，保持微笑靜靜聆聽。"},
+      {"id":"R04-024","questionNo":24,"section":"字音","sourceTag":"分年級卷（三年級）","category":"同音字判斷","word":"凹凸","targetIndex":1,"targetChar":"凸","targetZhuyin":"ㄊㄨˊ","question":"詞語「凹凸」中的「凸」，正確讀音是什麼？","options":["ㄍㄨˇ","ㄊㄨ","ㄊㄨˇ","ㄊㄨˊ"],"answer":"ㄊㄨˊ","clozeSentence":"這條石子路面凹（　）不平，騎腳踏車經過時要特別小心減速。","meaning":"高出周圍平面；與「凹（ㄠ）」相對。（教育部《國語辭典簡編本》）","memoryTip":"「凸」的標準音是二聲「ㄊㄨˊ」（不是一聲「ㄊㄨ」，也不是三聲「ㄊㄨˇ」），「凹」讀一聲「ㄠ」，合稱「凹 ㄠ 凸 ㄊㄨˊ」！","exampleSentence":"用放大鏡觀察這枚硬幣表面的凹凸紋路，十分精緻立體。"},
+      {"id":"R04-025","questionNo":25,"section":"字音","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"鐵腕","targetIndex":1,"targetChar":"腕","targetZhuyin":"ㄨㄢˋ","question":"詞語「鐵腕」中的「腕」，正確讀音是什麼？","options":["ㄨㄢˋ","ㄨㄢˇ","ㄩㄢˋ","ㄨㄢ"],"answer":"ㄨㄢˋ","clozeSentence":"新上任的校長展現鐵（　）作風，徹底整治校園附近的交通秩序。","meaning":"比喻強硬果斷、非常有力的處事手段。（教育部《國語辭典簡編本》）","memoryTip":"手腕的「腕」永遠讀四聲「ㄨㄢˋ」（「宛、婉、碗」才讀三聲「ㄨㄢˇ」），注意別讀錯聲調！","exampleSentence":"隊長以鐵腕規定所有球員每天準時報到練球，成績果然突飛猛進。"},
+      {"id":"R04-026","questionNo":26,"section":"字音","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"熾盛","targetIndex":0,"targetChar":"熾","targetZhuyin":"ㄔˋ","question":"詞語「熾盛」中的「熾」，正確讀音是什麼？","options":["ㄓˋ","ㄔˋ","ㄗˋ","ㄔˊ"],"answer":"ㄔˋ","clozeSentence":"營火晚會上的柴火燒得十分（　）盛，把廣場照得像白天一樣明亮。","meaning":"火勢非常猛烈興盛。（教育部《國語辭典簡編本》）","memoryTip":"「熾」是火部＋「戠（ㄓˊ）」，合起來讀送氣捲舌四聲「ㄔˋ」（熾熱、熾盛、愈演愈熾），別讀成「ㄓˋ」！","exampleSentence":"正午的陽光熾盛得讓人睜不開眼睛，大家紛紛躲進樹蔭乘涼。"},
+      {"id":"R04-027","questionNo":27,"section":"字音","sourceTag":"分年級卷（三年級）","category":"破音字判斷","word":"臂彎","targetIndex":0,"targetChar":"臂","targetZhuyin":"ㄅㄧˋ","question":"詞語「臂彎」中的「臂」，正確讀音是什麼？","options":["ㄅㄟˋ","ㄆㄧˋ","ㄅㄧˋ","ㄅㄧˇ"],"answer":"ㄅㄧˋ","clozeSentence":"小嬰兒安心地躺在媽媽溫暖的（　）彎裡，很快就進入了夢鄉。","meaning":"手臂彎曲起來的地方，也指懷抱。（教育部《國語辭典簡編本》）","memoryTip":"「手臂、臂膀、助一臂之力」的「臂」讀四聲「ㄅㄧˋ」（只有口語「胳臂」讀輕聲「˙ㄅㄟ」）。","exampleSentence":"爸爸展開有力的臂彎把爬累了的弟弟抱起來走下山。"},
+      {"id":"R04-028","questionNo":28,"section":"字音","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"灼傷","targetIndex":0,"targetChar":"灼","targetZhuyin":"ㄓㄨㄛˊ","question":"詞語「灼傷」中的「灼」，正確讀音是什麼？","options":["ㄕㄠ","ㄓㄠ","ㄓㄨㄛ","ㄓㄨㄛˊ"],"answer":"ㄓㄨㄛˊ","clozeSentence":"沒有做好防曬就去海邊戲水太久，皮膚容易被強烈紫外線（　）傷。","meaning":"因火燒或強烈光熱照射而造成的傷害。（教育部《國語辭典簡編本》）","memoryTip":"「灼」讀捲舌二聲「ㄓㄨㄛˊ」（真知灼見、灼傷、灼熱），左邊「火」＋右邊「勺（ㄕㄠˊ）」，不能讀成「ㄕㄠ」！","exampleSentence":"端剛煮沸的熱湯一定要戴隔熱手套，才不會不小心燙灼傷。"},
+      {"id":"R04-029","questionNo":29,"section":"字音","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"閘口","targetIndex":0,"targetChar":"閘","targetZhuyin":"ㄓㄚˊ","question":"詞語「閘口」中的「閘」，正確讀音是什麼？","options":["ㄓㄚˊ","ㄐㄧㄚˊ","ㄒㄧㄚˊ","ㄓㄚˇ"],"answer":"ㄓㄚˊ","clozeSentence":"水庫的防洪（　）口打開後，蓄滿的水立刻奔流而出。","meaning":"水閘或出入口可以開關阻擋通行的門。（教育部《國語辭典簡編本》）","memoryTip":"「閘」讀捲舌二聲「ㄓㄚˊ」（水閘、閘門），「門」裡面關著「甲」字，與「話匣（ㄒㄧㄚˊ）子」完全不同喔！","exampleSentence":"搭捷運時只要把悠遊卡輕輕靠在感應處，閘口就會自動開啟。"},
+      {"id":"R04-030","questionNo":30,"section":"字音","sourceTag":"分年級卷（三年級）","category":"同音字判斷","word":"嫵媚","targetIndex":0,"targetChar":"嫵","targetZhuyin":"ㄨˇ","question":"詞語「嫵媚」中的「嫵」，正確讀音是什麼？","options":["ㄨˊ","ㄨˇ","ㄈㄨˇ","ㄇㄟˋ"],"answer":"ㄨˇ","clozeSentence":"河畔的楊柳在春風中輕輕擺動，展現出柔美（　）媚的姿態。","meaning":"形容女子或景色姿態嬌美可愛。（教育部《國語辭典簡編本》）","memoryTip":"「無」讀二聲「ㄨˊ」，但加上「女」字旁變成「嫵」時改讀三聲「ㄨˇ」（與「飛舞」的「舞」同音）！","exampleSentence":"水面上隨風輕晃的睡蓮顯得格外清新嫵媚。"},
+      {"id":"R04-031","questionNo":31,"section":"字音","sourceTag":"分年級卷（三年級）","category":"破音字判斷","word":"槓桿","targetIndex":0,"targetChar":"槓","targetZhuyin":"ㄍㄤˋ","question":"詞語「槓桿」中的「槓」，正確讀音是什麼？","options":["ㄍㄤ","ㄍㄤˇ","ㄍㄤˋ","ㄏㄨㄥˊ"],"answer":"ㄍㄤˋ","clozeSentence":"自然課我們用尺和橡皮擦實驗（　）桿原理，發現支點位置會影響施力大小。","meaning":"能繞著固定支點轉動、用以省力或改變施力方向的硬棒。（教育部《國語辭典簡編本》）","memoryTip":"「槓」永遠讀四聲「ㄍㄤˋ」（槓桿、單槓、雙槓），跟「貢（ㄍㄨㄥˋ）」不一樣！「桿」在「槓桿」一般多讀「ㄍㄢˇ」（部分辭書收 ㄍㄢ）。","exampleSentence":"蹺蹺板和開瓶器都是日常生活中常見的槓桿原理應用。"},
+      {"id":"R04-032","questionNo":32,"section":"字音","sourceTag":"分年級卷（三年級）","category":"破音字判斷","word":"曲線","targetIndex":0,"targetChar":"曲","targetZhuyin":"ㄑㄩ","question":"詞語「曲線」中的「曲」，正確讀音是什麼？","options":["ㄑㄩˇ","ㄑㄩˋ","ㄐㄩˊ","ㄑㄩ"],"answer":"ㄑㄩ","clozeSentence":"沿著山坡蜿蜒而上的公路畫出一道優美的（　）線。","meaning":"彎曲而非筆直的線條。（教育部《國語辭典簡編本》）","memoryTip":"「曲」是經典多音字：形狀「彎曲」（曲線、曲折、是非曲直）讀一聲「ㄑㄩ」；音樂「歌曲、戲曲、小曲」才讀三聲「ㄑㄩˇ」！","exampleSentence":"藝術家只用幾道簡潔流暢的曲線，就勾勒出小貓伸懶腰的神態。"},
+      {"id":"R04-033","questionNo":33,"section":"字音","sourceTag":"分年級卷（三年級）","category":"破音字判斷","word":"號召","targetIndex":1,"targetChar":"召","targetZhuyin":"ㄓㄠˋ","question":"詞語「號召」中的「召」，正確讀音是什麼？","options":["ㄓㄠˋ","ㄓㄠ","ㄕㄠˋ","ㄔㄠ"],"answer":"ㄓㄠˋ","clozeSentence":"里長伯發起淨灘活動，立刻號（　）了上百位熱心居民前來響應。","meaning":"發出號令、公開呼籲大家聚集或響應。（教育部《國語辭典簡編本》）","memoryTip":"超級必考字！「召喚、號召、召集、召開」的「召」全部讀四聲「ㄓㄠˋ」！（不要誤讀成一聲的「招 ㄓㄠ」；僅姓氏「邵」或古周「召」公讀 ㄕㄠˋ）。","exampleSentence":"愛心社團號召全校師生捐出閒置的舊書，送到偏鄉小學。"},
+      {"id":"R04-034","questionNo":34,"section":"字音","sourceTag":"分年級卷（三年級）","category":"破音字判斷","word":"繫念","targetIndex":0,"targetChar":"繫","targetZhuyin":"ㄒㄧˋ","question":"詞語「繫念」中的「繫」，正確讀音是什麼？","options":["ㄐㄧˋ","ㄒㄧˋ","ㄒㄧˇ","ㄐㄧˇ"],"answer":"ㄒㄧˋ","clozeSentence":"遠行的遊子時刻（　）念著家鄉的父母，每週都會打電話報平安。","meaning":"心中牽掛、懷念。（教育部《國語辭典簡編本》）","memoryTip":"「繫」讀「ㄐㄧˋ」只用在「綁打結」（繫鞋帶、繫領帶）；凡抽象關聯與掛念（關繫、聯繫、繫念）一律讀「ㄒㄧˋ」！","exampleSentence":"畢業後大家雖然各自升學，卻依然彼此繫念著當年的好友。"},
+      {"id":"R04-035","questionNo":35,"section":"字音","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"蒼穹","targetIndex":1,"targetChar":"穹","targetZhuyin":"ㄑㄩㄥˊ","question":"詞語「蒼穹」中的「穹」，正確讀音是什麼？","options":["ㄍㄨㄥ","ㄑㄩㄥˇ","ㄑㄩㄥˊ","ㄎㄨㄥ"],"answer":"ㄑㄩㄥˊ","clozeSentence":"夏夜無雲時仰望無邊無際的蒼（　），彷彿能看見整條銀河。","meaning":"高廣弧形的天空。（教育部《國語辭典簡編本》）","memoryTip":"「穹」讀二聲「ㄑㄩㄥˊ」（蒼穹、穹蒼），穴部＋「弓（ㄍㄨㄥ）」，整體不念「ㄍㄨㄥ」或「ㄎㄨㄥ」，與「貧窮」的「窮」同音！","exampleSentence":"雄鷹展翅翱翔於萬里晴空的蒼穹之上，顯得自由又壯闊。"},
+      {"id":"R04-036","questionNo":36,"section":"字音","sourceTag":"分年級卷（三年級）","category":"破音字判斷","word":"拘泥","targetIndex":1,"targetChar":"泥","targetZhuyin":"ㄋㄧˋ","question":"詞語「拘泥」中的「泥」，正確讀音是什麼？","options":["ㄋㄧˊ","ㄋㄧˋ","ㄋㄧˇ","ㄋㄧㄥˋ"],"answer":"ㄋㄧˋ","clozeSentence":"閱讀文章時要靈活理解文意，千萬不要過度拘（　）在單一字面解釋上。","meaning":"固執成見、不知變通。（教育部《國語辭典簡編本》）","memoryTip":"「泥巴、泥土」讀二聲「ㄋㄧˊ」；表示「固執、不知變通」（拘泥、泥古不化）時讀四聲「ㄋㄧˋ」！","exampleSentence":"老師鼓勵大家設計海報時大膽發揮創意，不必拘泥於傳統格式。"},
+      {"id":"R04-037","questionNo":37,"section":"字音","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"漱口","targetIndex":0,"targetChar":"漱","targetZhuyin":"ㄕㄨˋ","question":"詞語「漱口」中的「漱」，正確讀音是什麼？","options":["ㄕㄨˋ","ㄙㄨˋ","ㄙㄡˋ","ㄕㄡˋ"],"answer":"ㄕㄨˋ","clozeSentence":"中午在學校吃完營養午餐後，大家都會乖乖刷牙（　）口。","meaning":"含水清洗口腔。（教育部《國語辭典簡編本》）","memoryTip":"「漱」讀捲舌四聲「ㄕㄨˋ」（刷牙漱口、漱口水），不要看成「嗽（咳嗽 ㄙㄡˋ）」也不要讀成平舌「ㄙㄨˋ」！","exampleSentence":"牙醫師提醒小朋友吃完甜食如果暫時沒辦法刷牙，至少要先用清水漱口。"},
+      {"id":"R04-038","questionNo":38,"section":"字音","sourceTag":"分年級卷（三年級）","category":"同音字判斷","word":"良莠不齊","targetIndex":1,"targetChar":"莠","targetZhuyin":"ㄧㄡˇ","question":"成語「良莠不齊」中的「莠」，正確讀音是什麼？","options":["ㄒㄧㄡˋ","ㄧㄡˋ","ㄧㄡˇ","ㄒㄧㄡˇ"],"answer":"ㄧㄡˇ","clozeSentence":"網路上的資訊品質良（　）不齊，我們查資料時一定要懂得分辨真假。","meaning":"好人與壞人混雜在一起；或比喻事物品質優劣不一。（教育部《國語辭典簡編本》）","memoryTip":"「莠」上面是「艹」、下面是「秀（ㄒㄧㄡˋ）」，但是不讀 ㄒㄧㄡˋ，而是讀三聲「ㄧㄡˇ」（同「朋友」的「友」）！","exampleSentence":"這場二手書市集的書籍品質良莠不齊，仔細挑選才能找到好書。"},
+      {"id":"R04-039","questionNo":39,"section":"字音","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"扣人心弦","targetIndex":3,"targetChar":"弦","targetZhuyin":"ㄒㄧㄢˊ","question":"成語「扣人心弦」中的「弦」，正確讀音是什麼？","options":["ㄒㄩㄢˊ","ㄒㄧㄢˇ","ㄒㄧㄢˋ","ㄒㄧㄢˊ"],"answer":"ㄒㄧㄢˊ","clozeSentence":"這部冒險電影的劇情高潮迭起、扣人心（　），大家都看得非常投入。","meaning":"形容詩文、樂曲或故事非常精彩感人，深深打動人心。（教育部《國語辭典簡編本》）","memoryTip":"高頻錯誤提醒！「弦」標準音讀「ㄒㄧㄢˊ」（弓弦、心弦、琴弦，同「鹹、閒」音），很多人常誤讀成「ㄒㄩㄢˊ（玄）」喔！","exampleSentence":"小提琴家拉出的旋律抑揚頓挫、扣人心弦，讓全場聽眾如癡如醉。"},
+      {"id":"R04-040","questionNo":40,"section":"字音","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"徘徊","targetIndex":0,"targetChar":"徘","targetZhuyin":"ㄆㄞˊ","question":"詞語「徘徊」中的「徘」，正確讀音是什麼？","options":["ㄆㄞˊ","ㄈㄟ","ㄅㄟˋ","ㄆㄟˊ"],"answer":"ㄆㄞˊ","clozeSentence":"小狗在門口（　）徊張望了好久，一直等著主人放學回家。","meaning":"來回反覆地走動，或比喻猶豫不決。（教育部《國語辭典簡編本》）","memoryTip":"注意！「非（ㄈㄟ）」加「彳（雙人旁）」變成「徘」，改讀「ㄆㄞˊ」（徘徊 ㄆㄞˊ ㄏㄨㄞˊ），不可讀成「ㄈㄟ」或「ㄆㄟˊ」！","exampleSentence":"他在書店書架前徘徊了十幾分鐘，還是決定兩本故事書都借回家。"},
+      {"id":"R04-041","questionNo":41,"section":"字音","sourceTag":"分年級卷（三年級）","category":"同音字判斷","word":"結婚筵席","targetIndex":2,"targetChar":"筵","targetZhuyin":"ㄧㄢˊ","question":"詞語「結婚筵席」中的「筵」，正確讀音是什麼？","options":["ㄧㄢˋ","ㄧㄢˇ","ㄧㄢˊ","ㄊㄧㄥˊ"],"answer":"ㄧㄢˊ","clozeSentence":"姑姑舉辦熱鬧溫馨的結婚（　）席，邀請所有親朋好友齊聚一堂祝福。","meaning":"慶祝結婚所擺設的酒宴席次。（教育部《國語辭典簡編本》）","memoryTip":"「筵」讀二聲「ㄧㄢˊ」（筵席、壽筵），與「屋簷」同音！「宴會（宴 ㄧㄢˋ）」才是四聲，要注意差別喔。","exampleSentence":"為了這場結婚筵席，飯店主廚特別準備了十道傳統佳餚。"},
+      {"id":"R04-042","questionNo":42,"section":"字音","sourceTag":"分年級卷（三年級）","category":"破音字判斷","word":"開荒拓地","targetIndex":2,"targetChar":"拓","targetZhuyin":"ㄊㄨㄛˋ","question":"成語「開荒拓地」中的「拓」，正確讀音是什麼？","options":["ㄊㄚˋ","ㄊㄨㄛˋ","ㄊㄨㄛˇ","ㄕˊ"],"answer":"ㄊㄨㄛˋ","clozeSentence":"早期來到臺灣的先民歷盡千辛萬苦，一鋤頭一鏟子地開荒（　）地。","meaning":"開墾荒涼的土地、擴大領域。（教育部《國語辭典簡編本》）","memoryTip":"「拓」也是多音字！表示「開闢、擴大」（開拓、拓荒、開荒拓地）讀「ㄊㄨㄛˋ」；把碑文印下來的「拓本、拓印」才讀「ㄊㄚˋ」！","exampleSentence":"科技公司不斷研發新產品，希望能夠開荒拓地走向國際市場。"},
+      {"id":"R04-043","questionNo":43,"section":"字音","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"急湍","targetIndex":1,"targetChar":"湍","targetZhuyin":"ㄊㄨㄢ","question":"詞語「急湍」中的「湍」，正確讀音是什麼？","options":["ㄔㄨㄢˇ","ㄊㄨㄢˊ","ㄊㄨㄢˋ","ㄊㄨㄢ"],"answer":"ㄊㄨㄢ","clozeSentence":"山區下過一場大雷雨後，溪谷中頓時出現奔流不息的急（　）。","meaning":"水流非常急促。（教育部《國語辭典簡編本》）","memoryTip":"「湍」讀一聲「ㄊㄨㄢ」（急湍、湍急），右邊是「耑（ㄉㄨㄢ）」，合水部讀「ㄊㄨㄢ」，不是「ㄔㄨㄢˇ（喘）」喔！","exampleSentence":"我們在溪邊安全平台欣賞瀑布與急湍激起的雪白浪花。"},
+      {"id":"R04-044","questionNo":44,"section":"字音","sourceTag":"分年級卷（三年級）","category":"同音字判斷","word":"追溯","targetIndex":1,"targetChar":"溯","targetZhuyin":"ㄙㄨˋ","question":"詞語「追溯」中的「溯」，正確讀音是什麼？","options":["ㄕㄨㄛˋ","ㄙㄨˋ","ㄙㄨㄛˋ","ㄙㄨ"],"answer":"ㄙㄨˋ","clozeSentence":"這條傳統老街的歷史可以追（　）到一百多年前清朝末年。","meaning":"逆著水流向上走，或比喻推究事物的由來與根源。（教育部《國語辭典簡編本》）","memoryTip":"「溯」讀平舌四聲「ㄙㄨˋ」（追溯、溯溪、回溯），「朔（月初 ㄕㄨㄛˋ）」加上「氵」變成「溯」後改讀「ㄙㄨˋ」（跟 素 同音）！","exampleSentence":"博物館導覽員帶著我們追溯這個古早陶器背後的故事。"},
+      {"id":"R04-045","questionNo":45,"section":"字音","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"蠕動","targetIndex":0,"targetChar":"蠕","targetZhuyin":"ㄖㄨˊ","question":"詞語「蠕動」中的「蠕」，正確讀音是什麼？","options":["ㄖㄨㄢˇ","ㄋㄨㄛˋ","ㄖㄨˊ","ㄖㄨˇ"],"answer":"ㄖㄨˊ","clozeSentence":"下過雨後的泥土上，可以看見蚯蚓一伸一縮地向前（　）動。","meaning":"蟲類像蚯蚓般緩慢伸縮移動。（教育部《國語辭典簡編本》）","memoryTip":"「需（ㄒㄩ）」加上「虫」部變「蠕」，讀捲舌二聲「ㄖㄨˊ」（蠕動），跟「孺子、儒家」同音（《簡編本》現讀 ㄖㄨˊ ㄉㄨㄥˋ）。","exampleSentence":"菜葉上那條綠色的小毛蟲正緩慢地蠕動著身體尋找嫩葉。"},
+      {"id":"R04-046","questionNo":46,"section":"字音","sourceTag":"不分年級（112南市）","category":"同音字判斷","word":"牛蒡","targetIndex":1,"targetChar":"蒡","targetZhuyin":"ㄅㄤˋ","question":"詞語「牛蒡」中的「蒡」，正確讀音是什麼？","options":["ㄆㄤˊ","ㄅㄤˋ","ㄅㄤˇ","ㄈㄤ"],"answer":"ㄅㄤˋ","clozeSentence":"晚餐桌上的芝麻涼拌牛（　）絲吃起來既脆口又營養。","meaning":"二年生草本植物，根部細長富含纖維，常用作蔬菜料理。（教育部《國語辭典簡編本》）","memoryTip":"「旁（ㄆㄤˊ）」加草字頭變「蒡」，改讀無氣音四聲「ㄅㄤˋ」（與「很棒、棒球」的「棒」同音），千萬別念成「ㄆㄤˊ」！","exampleSentence":"媽媽買了新鮮的牛蒡回來燉煮排骨湯，湯頭非常甘甜。"},
+      {"id":"R04-047","questionNo":47,"section":"字音","sourceTag":"不分年級（112南市）","category":"語境填空","word":"倒嗓","targetIndex":1,"targetChar":"嗓","targetZhuyin":"ㄙㄤˇ","question":"詞語「倒嗓」中的「嗓」，正確讀音是什麼？","options":["ㄕㄤˇ","ㄙㄤ","ㄙㄤˇ","ㄙㄤˋ"],"answer":"ㄙㄤˇ","clozeSentence":"那位歌劇演員因為連唱好幾場又感冒，不幸發生了倒（　）的情況。","meaning":"演員或歌手因聲帶疲勞或變聲而沙啞，唱不出好聲音。（教育部《國語辭典簡編本》）","memoryTip":"「嗓」讀平舌三聲「ㄙㄤˇ」（嗓音、大嗓門、倒嗓），不要念成捲舌「ㄕㄤˇ」或四聲「ㄙㄤˋ」；此處「倒」讀「ㄉㄠˇ」。","exampleSentence":"合唱比賽前大家要注意保養喉嚨、多喝溫水，免得唱到一半突然倒嗓。"},
+      {"id":"R04-048","questionNo":48,"section":"字音","sourceTag":"不分年級（113全國）","category":"音義配對","word":"嵌入","targetIndex":0,"targetChar":"嵌","targetZhuyin":"ㄑㄧㄢ","question":"詞語「嵌入」中的「嵌」，正確讀音是什麼？","options":["ㄑㄧㄢ","ㄎㄢˇ","ㄑㄧㄢˇ","ㄑㄧㄢˋ"],"answer":"ㄑㄧㄢ","clozeSentence":"工匠小心翼翼地把發亮的藍寶石（　）入銀製的戒指底座裡。","meaning":"把物體卡進或鑲進空隙裡固定。（教育部《國語辭典簡編本》）","memoryTip":"全國賽超高頻讀音！「嵌」讀一聲「ㄑㄧㄢ」（嵌入、鑲嵌 ㄒㄧㄤ ㄑㄧㄢ），「甘」加「山＋欠」念「ㄑㄧㄢ」，千萬別依右旁「欠」或「山」誤讀成 ㄑㄧㄢˋ！","exampleSentence":"這面古老的城牆裡嵌入了許多貝殼和碎石，顯得格外堅固。"},
+      {"id":"R04-049","questionNo":49,"section":"字音","sourceTag":"不分年級（114全國）","category":"破音字判斷","word":"搖首咋舌","targetIndex":2,"targetChar":"咋","targetZhuyin":"ㄗㄜˊ","question":"成語「搖首咋舌」中的「咋」，正確讀音是什麼？","options":["ㄓㄚˋ","ㄗㄚ","ㄗㄜˊ","ㄗㄨㄛˋ"],"answer":"ㄗㄜˊ","clozeSentence":"看到這位魔術師神乎其技的演出，全場觀眾都不禁搖首（　）舌、大感驚奇。","meaning":"搖頭咬舌，形容極度驚訝或畏懼的樣子。（教育部《國語辭典簡編本》）","memoryTip":"全國賽經典破音字！東北口語「咋的」是「ㄗㄚˇ」，但成語「咋舌、搖首咋舌」裡「咋（咬住）」標準音讀平舌二聲「ㄗㄜˊ」！","exampleSentence":"聽到這條高速鐵路的驚人建設速度，參觀的外賓個個搖首咋舌。"},
+      {"id":"R04-050","questionNo":50,"section":"字音","sourceTag":"不分年級（114全國）","category":"破音字判斷","word":"蠻橫無理","targetIndex":1,"targetChar":"橫","targetZhuyin":"ㄏㄥˋ","question":"成語「蠻橫無理」中的「橫」，正確讀音是什麼？","options":["ㄏㄥˊ","ㄏㄥˋ","ㄏㄨㄤˊ","ㄏㄥˇ"],"answer":"ㄏㄥˋ","clozeSentence":"排隊買車票要遵守順序，絕對不能出現插隊又蠻（　）無理的行為。","meaning":"態度粗暴不講道理。（教育部《國語辭典簡編本》）","memoryTip":"「橫」是必考多音字：代表方向左右「橫線、橫跨」讀二聲「ㄏㄥˊ」；表示「粗暴兇惡、不講理」（蠻橫、強橫、橫禍）要讀四聲「ㄏㄥˋ」！","exampleSentence":"面對對方蠻橫無理的指責，班長依然冷靜地拿出證據解釋清楚。"},
+      {"id":"R04-051","questionNo":51,"section":"字形","sourceTag":"康軒國語課本（3下第7課）","category":"同形字判斷","word":"花瓣","targetIndex":1,"targetChar":"瓣","targetZhuyin":"ㄅㄢˋ","question":"詞語「花（ㄅㄢˋ）」應填入哪一個正確國字？","options":["辨","辯","瓣","辦"],"answer":"瓣","clozeSentence":"油桐花一共有五片雪白的小花（　），隨風飄落時像在下五月雪。","meaning":"花冠的組成片狀葉體。（教育部《國語辭典簡編本》）","memoryTip":"「辛」字中間四寶分清楚：花朵植物像「瓜（瓜類分瓣）」是「辛＋瓜＋辛＝瓣」；用「言」辯論是「辯」；分「刂」刀辨別是「辨」；用「力」辦事是「辦」！","exampleSentence":"妹妹把撿來的白色油桐花瓣排成一顆愛心形狀送給媽媽。"},
+      {"id":"R04-052","questionNo":52,"section":"字形","sourceTag":"康軒國語課本（3下第7課）","category":"同形字判斷","word":"肩頭","targetIndex":0,"targetChar":"肩","targetZhuyin":"ㄐㄧㄢ","question":"詞語「（ㄐㄧㄢ）頭」應填入哪一個正確國字？","options":["尖","肩","間","堅"],"answer":"肩","clozeSentence":"一陣微風吹來，飄落的雪白油桐花輕輕掉在人們的髮上與（　）頭。","meaning":"人的肩膀部位。（教育部《國語辭典簡編本》）","memoryTip":"肩膀是身體的一部分，所以上面是「戶」、下面是「月（肉部）」＝「肩（肩膀、肩頭）」！（共有 8 畫）","exampleSentence":"爸爸溫柔地把手搭在我的肩頭上，稱讚這次進步很多。"},
+      {"id":"R04-053","questionNo":53,"section":"字形","sourceTag":"康軒國語課本（3下第7課）","category":"語境填空","word":"樹梢","targetIndex":1,"targetChar":"梢","targetZhuyin":"ㄕㄠ","question":"詞語「樹（ㄕㄠ）」應填入哪一個正確國字？","options":["稍","消","宵","梢"],"answer":"梢","clozeSentence":"春天百花齊放，雪白的桐花開滿樹（　），把整座山林點綴得美極了。","meaning":"樹木枝條的最末端。（教育部《國語辭典簡編本》）","memoryTip":"樹木的最末梢所以是「木」字旁＋「肖」＝「梢（樹梢、眉梢）」；稍微的「稍」是禾部，元宵的「宵」是宀部！","exampleSentence":"一隻翠鳥安靜地停在池塘邊的樹梢上觀察水裡的小魚。"},
+      {"id":"R04-054","questionNo":54,"section":"字形","sourceTag":"康軒國語課本（3上第9課）","category":"同形字判斷","word":"植物","targetIndex":0,"targetChar":"植","targetZhuyin":"ㄓˊ","question":"詞語「（ㄓˊ）物」應填入哪一個正確國字？","options":["植","值","置","直"],"answer":"植","clozeSentence":"巴拉告魚屋的最上層放著許多水生（　）物，讓小魚小蝦可以躲藏。","meaning":"有根莖葉、能行光合作用的生物總稱。（教育部《國語辭典簡編本》）","memoryTip":"草木與花樹有關是「木」字旁＋「直（注意裡面有三橫！）」＝「植（植物、種植）」！","exampleSentence":"我們在自然課一起觀察教室陽臺上植物每天抽高的新芽。"},
+      {"id":"R04-055","questionNo":55,"section":"字形","sourceTag":"康軒國語課本（3下第6課）","category":"音義配對","word":"校慶","targetIndex":1,"targetChar":"慶","targetZhuyin":"ㄑㄧㄥˋ","question":"詞語「校（ㄑㄧㄥˋ）」應填入哪一個正確國字？","options":["慶","輕","清","青"],"answer":"慶","clozeSentence":"明天就是一年一度的校（　）運動會了，大家既興奮又期待！","meaning":"紀念學校創校週年的慶祝活動。（教育部《國語辭典簡編本》）","memoryTip":"「慶」共 15 畫，最易漏筆畫！外圍是「广」，裡面從上到下依序為：「橫折＋橫＋豎撇（耂變體）」＋「心」＋「夂」（沒有豎心旁也沒有四！）。","exampleSentence":"校慶當天學校舉辦了園遊會與趣味競賽，熱鬧非凡。"},
+      {"id":"R04-056","questionNo":56,"section":"字形","sourceTag":"康軒國語課本（3下第6課）","category":"語境填空","word":"影音","targetIndex":0,"targetChar":"影","targetZhuyin":"ㄧㄥˇ","question":"詞語「（ㄧㄥˇ）音」應填入哪一個正確國字？","options":["景","影","映","迎"],"answer":"影","clozeSentence":"參觀美術館只要用手機掃描旁邊的密碼，就能觀看詳細的（　）音導覽資料。","meaning":"影像與聲音資料的合稱。（教育部《國語辭典簡編本》）","memoryTip":"「影」就是「景」的右邊加上三撇「彡（光芒與倒影的條紋）」，共 15 畫！沒有「彡」的就是風景的「景」。","exampleSentence":"數位圖書館裡有許多自然科學影音教材，能幫助我們看懂動物生態。"},
+      {"id":"R04-057","questionNo":57,"section":"字形","sourceTag":"康軒國語課本（3上第8課）","category":"音義配對","word":"博物館","targetIndex":0,"targetChar":"博","targetZhuyin":"ㄅㄛˊ","question":"詞語「（ㄅㄛˊ）物館」應填入哪一個正確國字？","options":["搏","膊","博","柏"],"answer":"博","clozeSentence":"來到安平古堡後，我們先參觀（　）物館，了解古城的過往歷史。","meaning":"典藏與展示歷史文物、藝術或自然標本的公共文化機構。（教育部《國語辭典簡編本》）","memoryTip":"「博」左邊是「十」（不是 扌！），右邊是「尃（甫字右上別忘了一點！＋寸）」；對比下面第 62 題用手拼鬥的「搏（扌）」！","exampleSentence":"這座自然科學博物館展示著各個時期的化石與礦物標本。"},
+      {"id":"R04-058","questionNo":58,"section":"字形","sourceTag":"分年級卷（三年級）","category":"同形字判斷","word":"敬陪末座","targetIndex":3,"targetChar":"座","targetZhuyin":"ㄗㄨㄛˋ","question":"成語「敬陪末（ㄗㄨㄛˋ）」應填入哪一個正確國字？","options":["坐","作","座","做"],"answer":"座","clozeSentence":"雖然我們班在第一輪比賽不小心敬陪末（　），但下一輪我們一定要再接再厲！","meaning":"謙詞，指排在最後的座位或名次。（教育部《國語辭典簡編本》）","memoryTip":"「坐」與「座」必分清：動詞「坐下、請坐」寫「坐」；名詞表示位置或量詞（座位、末座、一座山）才加「广」寫成「座」！","exampleSentence":"謙虛的他總是先讓長輩坐好，自己再敬陪末座。"},
+      {"id":"R04-059","questionNo":59,"section":"字形","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"寬宏大量","targetIndex":3,"targetChar":"量","targetZhuyin":"ㄌㄧㄤˋ","question":"成語「寬宏大（ㄌㄧㄤˋ）」應填入哪一個正確國字？","options":["量","亮","諒","涼"],"answer":"量","clozeSentence":"面對朋友不小心的無心之過，我們要學會寬宏大（　）不去計較。","meaning":"形容一個人的氣度非常寬大，能容忍原諒別人。（教育部《國語辭典簡編本》）","memoryTip":"「量」從上到下是「日＋一＋里」，注意中間有一長橫隔開「日」和「里」，不可寫成「亮」或少那一橫！（在這裡作名詞「氣量」讀 ㄌㄧㄤˋ）。","exampleSentence":"班長總是寬宏大量，從不因為同學的小失誤而隨便生氣。"},
+      {"id":"R04-060","questionNo":60,"section":"字形","sourceTag":"分年級卷（三年級）","category":"同形字判斷","word":"揚長而去","targetIndex":0,"targetChar":"揚","targetZhuyin":"ㄧㄤˊ","question":"成語「（ㄧㄤˊ）長而去」應填入哪一個正確國字？","options":["陽","楊","洋","揚"],"answer":"揚","clozeSentence":"小貓偷走桌上的魚乾後，馬上搖著尾巴（　）長而去。","meaning":"得意或毫不顧忌地大步離去。（教育部《國語辭典簡編本》）","memoryTip":"左邊是提手旁「扌」、右邊是「昜（日＋一＋勿）」，注意右半邊中間有一橫，別忘記寫「勿」裡面的兩撇（太陽是阜部「阝」、楊柳是「木」部）！","exampleSentence":"他把事情丟下不管就揚長而去，讓留下來善後的同學相當生氣。"},
+      {"id":"R04-061","questionNo":61,"section":"字形","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"明察秋毫","targetIndex":1,"targetChar":"察","targetZhuyin":"ㄔㄚˊ","question":"成語「明（ㄔㄚˊ）秋毫」應填入哪一個正確國字？","options":["查","察","茶","差"],"answer":"察","clozeSentence":"這位偵探總是能明（　）秋毫，從別人忽略的微線索裡找出真相。","meaning":"比喻目光敏銳，連極細微的事物都能看清察覺。（教育部《國語辭典簡編本》）","memoryTip":"「觀察、察覺、明察秋毫」是「宀」部下的「祭（月變體兩點＋又＋示）」，千萬別錯寫成木部的「查（調查、檢查）」！","exampleSentence":"老師總是能明察秋毫，馬上發現誰在練習時偷偷沒跟上節奏。"},
+      {"id":"R04-062","questionNo":62,"section":"字形","sourceTag":"分年級卷（三年級）","category":"同形字判斷","word":"搏命演出","targetIndex":0,"targetChar":"搏","targetZhuyin":"ㄅㄛˊ","question":"詞語「（ㄅㄛˊ）命演出」應填入哪一個正確國字？","options":["博","搏","縛","薄"],"answer":"搏","clozeSentence":"特技演員在空中完成高難度翻滾動作，精彩程度就像（　）命演出。","meaning":"拼盡全力去打鬥或爭取表現。","memoryTip":"用「手」與人拼鬥或脈動跳動（搏鬥、脈搏、搏命）要用提手旁「扌＋尃＝搏」；博學、博物館則是十字旁「博」！","exampleSentence":"籃球隊員在最後十秒全場搏命演出，全力守住這一球。"},
+      {"id":"R04-063","questionNo":63,"section":"字形","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"作品拙劣","targetIndex":2,"targetChar":"拙","targetZhuyin":"ㄓㄨㄛˊ","question":"詞語「作品（ㄓㄨㄛˊ）劣」應填入哪一個正確國字？","options":["茁","濁","拙","桌"],"answer":"拙","clozeSentence":"雖然我一開始畫得像作品（　）劣一樣不好看，但多練幾次一定會進步。","meaning":"文章或作品技巧不熟練、粗陋低劣。（教育部《國語辭典簡編本》）","memoryTip":"手藝不夠精巧是提手旁「扌」＋「出」＝「拙（笨拙、拙劣）」，讀捲舌二聲「ㄓㄨㄛˊ」！（小草生長「茁壯」才是艹部「茁」）。","exampleSentence":"大師分享自己剛學木雕時，也曾刻出許多看似拙劣的練習品。"},
+      {"id":"R04-064","questionNo":64,"section":"字形","sourceTag":"分年級卷（三年級）","category":"同形字判斷","word":"脣亡齒寒","targetIndex":0,"targetChar":"脣","targetZhuyin":"ㄔㄨㄣˊ","question":"成語「（ㄔㄨㄣˊ）亡齒寒」應填入哪一個正確國字？","options":["唇","春","醇","脣"],"answer":"脣","clozeSentence":"這兩支球隊平常彼此掩護合作，正所謂「（　）亡齒寒」，誰也少不了誰。","meaning":"嘴脣沒有了，牙齒就會覺得寒冷；比喻雙方利害密切相關。（教育部《國語辭典簡編本》）","memoryTip":"競賽標準正體寫法重點！嘴脣是身體的肉，所以「脣亡齒寒、嘴脣」的正體字寫成「辰＋月（肉部）＝脣」（而非「口」旁的俗字「唇」）！","exampleSentence":"鄰近的兩個小鎮互助共存，深知脣亡齒寒的道理。"},
+      {"id":"R04-065","questionNo":65,"section":"字形","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"走投無路","targetIndex":1,"targetChar":"投","targetZhuyin":"ㄊㄡˊ","question":"成語「走（ㄊㄡˊ）無路」應填入哪一個正確國字？","options":["投","頭","偷","透"],"answer":"投","clozeSentence":"這隻偷吃蜂蜜的小熊被蜜蜂追得走（　）無路，只好跳進小河裡躲藏。","meaning":"走頭無路、無處可投奔，比喻陷入絕境。（教育部《國語辭典簡編本》）","memoryTip":"常寫錯！這裡的「投」是指無處「投奔、投靠」，所以是提手旁「扌＋殳＝投」，千萬別誤寫成「頭腦」的「頭」！","exampleSentence":"壞人在警方的嚴密追捕下走投無路，只好乖乖束手就擒。"},
+      {"id":"R04-066","questionNo":66,"section":"字形","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"揭露真相","targetIndex":0,"targetChar":"揭","targetZhuyin":"ㄐㄧㄝ","question":"詞語「（ㄐㄧㄝ）露真相」應填入哪一個正確國字？","options":["渴","竭","喝","揭"],"answer":"揭","clozeSentence":"這位記者文筆鋒利，勇敢（　）露社會上大家忽略的真相。","meaning":"把隱瞞或遮蔽的事實公諸於世。（教育部《國語辭典簡編本》）","memoryTip":"「曷」字族家族：用手掀開蓋子讓人看見是「扌＋曷＝揭（揭露、揭曉）」；水喝光／口渴是「氵＋曷＝渴」；盡力是「立＋曷＝竭」。","exampleSentence":"在眾人追查下，這起神祕失蹤案終於揭露真相。"},
+      {"id":"R04-067","questionNo":67,"section":"字形","sourceTag":"分年級卷（三年級）","category":"同形字判斷","word":"設法營救","targetIndex":2,"targetChar":"營","targetZhuyin":"ㄧㄥˊ","question":"詞語「設法（ㄧㄥˊ）救」應填入哪一個正確國字？","options":["營","螢","熒","迎"],"answer":"營","clozeSentence":"消防隊員接到受困通報後，立刻帶著裝備趕往現場設法（　）救。","meaning":"籌劃方法去搶救處於危險中的人或動物。（教育部《國語辭典簡編本》）","memoryTip":"上面兩個「火」＋「冖」＋兩個「口（呂）」就是「營（營救、露營、經營）」！下面如果是「虫」才變昆蟲「螢火蟲」！","exampleSentence":"動物保育員發現這隻擱淺的小海豚後，趕緊動員設法營救牠回到大海。"},
+      {"id":"R04-068","questionNo":68,"section":"字形","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"琴瑟和鳴","targetIndex":1,"targetChar":"瑟","targetZhuyin":"ㄙㄜˋ","question":"成語「琴（ㄙㄜˋ）和鳴」應填入哪一個正確國字？","options":["色","瑟","澀","塞"],"answer":"瑟","clozeSentence":"爺爺奶奶感情好得像琴（　）和鳴一樣，每天總是有說有笑。","meaning":"琴和瑟都是古代弦樂器，合奏聲音和諧；比喻夫妻或親友相處融洽。（教育部《國語辭典簡編本》）","memoryTip":"上邊兩個「王（玉字旁，代表樂器質感）」，下邊是「必」（共 13 畫）＝「瑟」！（留意上面的「王」最末橫都變成平挑點，總筆畫共 13 畫）。","exampleSentence":"大家在結婚典禮卡片上紛紛寫下「百年好合、琴瑟和鳴」的祝福語。"},
+      {"id":"R04-069","questionNo":69,"section":"字形","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"雨水充沛","targetIndex":3,"targetChar":"沛","targetZhuyin":"ㄆㄟˋ","question":"詞語「雨水充（ㄆㄟˋ）」應填入哪一個正確國字？","options":["配","佩","沛","肺"],"answer":"沛","clozeSentence":"今年春天山區雨水充（　），各個水庫都蓄滿了清澈的水源。","meaning":"水量或資源非常豐富充足。（教育部《國語辭典簡編本》）","memoryTip":"跟水有關所以是「氵」，右邊是「巿」（上面一橫不加點、下面「巾」的中豎向上貫穿橫畫），千萬別誤寫成上頭有一點的「市」字！","exampleSentence":"這片土地因為氣候溫暖且雨水充沛，種出來的水果特別甜美。"},
+      {"id":"R04-070","questionNo":70,"section":"字形","sourceTag":"分年級卷（三年級）","category":"同形字判斷","word":"不理不睬","targetIndex":3,"targetChar":"睬","targetZhuyin":"ㄘㄞˇ","question":"成語「不理不（ㄘㄞˇ）」應填入哪一個正確國字？","options":["彩","採","采","睬"],"answer":"睬","clozeSentence":"那隻高傲的小黑貓對我手上的玩具完全不理不（　），轉頭繼續睡牠的覺。","meaning":"完全不看、不理會別人。（教育部《國語辭典簡編本》）","memoryTip":"「理睬」一定要用「目（眼睛看別人一眼）」＋「采」＝「睬」！對比「采（興高采烈）」、「採（採花，手部）」、「彩（色彩，彡）」，這四個字考試超愛同時考！","exampleSentence":"朋友跟他打招呼，他卻生氣地把頭轉過去，對人不理不睬。"},
+      {"id":"R04-071","questionNo":71,"section":"字形","sourceTag":"分年級卷（三年級）","category":"語境填空","word":"世外桃源","targetIndex":3,"targetChar":"源","targetZhuyin":"ㄩㄢˊ","question":"成語「世外桃（ㄩㄢˊ）」應填入哪一個正確國字？","options":["園","原","源","圓"],"answer":"源","clozeSentence":"這座藏在群山深處的小村莊風景如畫，讓人覺得彷彿置身世外桃（　）。","meaning":"指與世俗隔離、風景優美安寧的理想境地。（教育部《國語辭典簡編本》）","memoryTip":"超級陷阱字！源自陶淵明《桃花源記》找到水源盡頭才發現的地方，所以是三點水「氵＋原＝源（水源、世外桃源）」，絕對不能寫成「公園」的「園」喔！","exampleSentence":"清晨的霧氣繚繞在山間茶園旁，簡直美得像世外桃源。"},
+      {"id":"R04-072","questionNo":72,"section":"字形","sourceTag":"分年級卷（三年級）","category":"同形字判斷","word":"薰衣草","targetIndex":0,"targetChar":"薰","targetZhuyin":"ㄒㄩㄣ","question":"詞語「（ㄒㄩㄣ）衣草」應填入哪一個正確國字？","options":["燻","熏","勳","薰"],"answer":"薰","clozeSentence":"走進紫色花海的農莊裡，空氣中瀰漫著令人放鬆的（　）衣草香氣。","meaning":"一種會散發淡淡清香的紫色開花植物。（教育部《國語辭典簡編本》）","memoryTip":"既然是一種香氣迷人的花「草」，最上面一定要加上草字頭「艹」＋「熏」＝「薰」！用「火」煙燻肉才用火部的「燻」喔。","exampleSentence":"媽媽在衣櫃裡放了一小包乾燥的薰衣草香包，衣服聞起來香香的。"},
+      {"id":"R04-073","questionNo":73,"section":"字形","sourceTag":"分年級卷（三年級）","category":"音義配對","word":"震撼人心","targetIndex":1,"targetChar":"撼","targetZhuyin":"ㄏㄢˋ","question":"成語「震（ㄏㄢˋ）人心」應填入哪一個正確國字？","options":["憾","撼","感","喊"],"answer":"撼","clozeSentence":"交響樂團在國家音樂廳的壓軸演出氣勢磅礴，真是（　）動人心！","meaning":"形容氣勢極大或情感強烈，深深搖動人的心靈。（教育部《國語辭典簡編本》）","memoryTip":"分辨「撼」與「憾」：搖動東西／「震撼」是用「手（扌）」去搖＝「撼」；心情覺得可惜「遺憾」才是豎心旁「忄＝憾」！","exampleSentence":"運動員永不放棄的精神演出非常震撼人心，全場觀眾起立鼓掌。"},
+      {"id":"R04-074","questionNo":74,"section":"字形","sourceTag":"不分年級（114全國）","category":"語境填空","word":"一瀉千里","targetIndex":1,"targetChar":"瀉","targetZhuyin":"ㄒㄧㄝˋ","question":"成語「一（ㄒㄧㄝˋ）千里」應填入哪一個正確國字？","options":["寫","泄","瀉","洩"],"answer":"瀉","clozeSentence":"大雨過後瀑布水量大增，從高聳的懸崖上奔流而下，簡直像一（　）千里。","meaning":"形容水勢急速向下奔流，也比喻文筆或說話極為流暢。（教育部《國語辭典簡編本》）","memoryTip":"大水從高處往下傾注！所以是「氵（三點水）」＋「寫（裡面是 舄：臼下加包＋四點火 灬，共 18 畫）」＝「瀉」！","exampleSentence":"他構思完作文大綱後靈感湧現，下筆如行雲流水般一瀉千里。"},
+      {"id":"R04-075","questionNo":75,"section":"字形","sourceTag":"不分年級（114全國）","category":"同形字判斷","word":"鬚髮斑白","targetIndex":2,"targetChar":"斑","targetZhuyin":"ㄅㄢ","question":"詞語「鬚髮（ㄅㄢ）白」應填入哪一個正確國字？","options":["班","搬","般","斑"],"answer":"斑","clozeSentence":"這位老爺爺雖然已經鬚髮（　）白，每天依然精神奕奕地在公園打太極拳。","meaning":"鬍鬚和頭髮黑中夾雜著白色花紋，形容年歲已高。（教育部《國語辭典簡編本》）","memoryTip":"分清楚「斑」和「班」：花紋／點紋是兩塊玉中間夾著「文（花紋）」＝「斑（斑白、斑馬、雀斑）」；「班級」中間是「刀」豎勾變體（刂）＝「班」！","exampleSentence":"看見外公鬢角早已鬚髮斑白，我們更加珍惜陪伴他散步的時光。"}
+    ];
+
+    // 本回（75 題）四選一正確答案已預先均衡分配：A=19、B=19、C=19、D=18
+
+    const DATA_BY_ID = new Map(ROUND_04_DATA.map(x => [x.id, x]));
+
+    function createShuffledOrder() {
+      const ids = ROUND_04_DATA.map(x => x.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      if (ids[0] === "R04-001") {
+        [ids[0], ids[ids.length - 1]] = [ids[ids.length - 1], ids[0]];
+      }
+      return ids;
+    }
+
+    const STORAGE_KEY = "zyzx_r04_state_v1";
+    const MODES = [
+      { id: "全部練習", label: "📚 全部 75 題", type: "quiz" },
+      { id: "同音字判斷", label: "🔤 同音字判斷", type: "quiz" },
+      { id: "破音字判斷", label: "🎵 破音字判斷", type: "quiz" },
+      { id: "同形字判斷", label: "🔍 同形字判斷", type: "quiz" },
+      { id: "語境填空", label: "📝 語境填空", type: "quiz" },
+      { id: "音義配對", label: "🧩 音義配對", type: "match" },
+      { id: "閃卡挑戰", label: "⚡ 賽前閃卡挑戰", type: "flash" }
+    ];
+
+    let state = loadState();
+    let currentMode = "全部練習";
+    let modeIndex = {};
+    MODES.forEach(m => modeIndex[m.id] = 0);
+
+    // 音義配對狀態
+    let matchGroupIdx = 0;
+    let matchScope = "category"; // "category" | "all"
+    let matchSelectedLeft = null;
+    let matchSelectedRight = null;
+    let matchedIds = new Set();
+
+    // 閃卡狀態
+    let flashFilter = "all"; // "all" | "errors"
+    let flashFlipped = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const validOrder = Array.isArray(parsed.order) && parsed.order.length === ROUND_04_DATA.length
+            ? parsed.order
+            : createShuffledOrder();
+          return {
+            answered: parsed.answered || {},   // { id: { selected, correct } }
+            errors: parsed.errors || [],       // [id]
+            mastered: parsed.mastered || [],   // [id]
+            order: validOrder
+          };
+        }
+      } catch (e) {}
+      return { answered: {}, errors: [], mastered: [], order: createShuffledOrder() };
+    }
+
+    function getOrderedItems() {
+      return state.order.map(id => DATA_BY_ID.get(id)).filter(Boolean);
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      updateStats();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2200);
+    }
+
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        showToast("此瀏覽器不支援語音朗讀");
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "zh-TW";
+      utter.rate = 0.88;
+      window.speechSynthesis.speak(utter);
+    }
+
+    function getItemsForMode(modeId) {
+      const ordered = getOrderedItems();
+      if (modeId === "全部練習" || modeId === "閃卡挑戰") return ordered;
+      return ordered.filter(x => x.category === modeId);
+    }
+
+    function updateStats() {
+      const doneCount = Object.keys(state.answered).length;
+      const correctCount = Object.values(state.answered).filter(a => a.correct).length;
+      document.getElementById("stat-done").textContent = `${doneCount} / ${ROUND_04_DATA.length}`;
+      document.getElementById("stat-acc").textContent = doneCount ? `${Math.round((correctCount / doneCount) * 100)}%` : "--";
+      document.getElementById("stat-err").textContent = `${state.errors.length} 題`;
+      document.getElementById("stat-mastered").textContent = `${state.mastered.length} 題`;
+      document.getElementById("progress-fill").style.width = `${(doneCount / ROUND_04_DATA.length) * 100}%`;
+      renderTabs();
+    }
+
+    function renderTabs() {
+      const tabsEl = document.getElementById("mode-tabs");
+      tabsEl.innerHTML = MODES.map(m => {
+        const list = getItemsForMode(m.id);
+        const done = m.id === "閃卡挑戰"
+          ? state.mastered.length
+          : list.filter(x => state.answered[x.id]).length;
+        const activeClass = currentMode === m.id ? " active" : "";
+        return `
+          <button class="tab-btn${activeClass}" data-mode="${m.id}">
+            <span>${m.label}</span>
+            <span class="tab-count">${done}/${list.length}</span>
+          </button>
+        `;
+      }).join("");
+
+      tabsEl.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentMode = btn.dataset.mode;
+          flashFlipped = false;
+          renderTabs();
+          renderStage();
+        });
+      });
+    }
+
+    function renderVerticalZhuyinHtml(zy, sizeClass = "md") {
+      let rest = zy;
+      let dot = "";
+      let tone = "";
+      if (rest.startsWith("˙")) {
+        dot = "˙";
+        rest = rest.slice(1);
+      }
+      const last = rest.slice(-1);
+      if ("ˊˇˋ".includes(last)) {
+        tone = last;
+        rest = rest.slice(0, -1);
+      }
+      const symList = Array.from(rest);
+      const lenCls = symList.length >= 3 ? " len-3" : "";
+      const symsHtml = symList.map(s => `<span>${s}</span>`).join("");
+      return `
+        <span class="zy-v ${sizeClass}${lenCls}">
+          <span class="zy-v-core">
+            ${dot ? `<span class="zy-v-dot">˙</span>` : ""}
+            <span class="zy-v-syms">
+              ${symsHtml}
+              ${tone ? `<span class="zy-v-tone">${tone}</span>` : ""}
+            </span>
+          </span>
+        </span>
+      `;
+    }
+
+    function formatPromptHtml(item) {
+      if (item.section === "字形") {
+        return item.question.replace(
+          `（${item.targetZhuyin}）`,
+          `（${renderVerticalZhuyinHtml(item.targetZhuyin, "sm")}）`
+        );
+      }
+      return item.question;
+    }
+
+    function formatWordDisplay(item, revealed) {
+      const chars = Array.from(item.word);
+      return chars.map((ch, idx) => {
+        if (idx !== item.targetIndex) return `<span>${ch}</span>`;
+        if (item.section === "字音") {
+          return `<span class="hl-char">${ch}</span>`;
+        }
+        return revealed
+          ? `<span class="hl-char">${ch}</span>`
+          : `<span class="zhuyin-blank">${renderVerticalZhuyinHtml(item.targetZhuyin, "lg")}</span>`;
+      }).join("");
+    }
+
+    function toggleErrorBook(id) {
+      const idx = state.errors.indexOf(id);
+      if (idx >= 0) {
+        state.errors.splice(idx, 1);
+        showToast(`已將 ${id} 移出錯題本`);
+      } else {
+        state.errors.push(id);
+        showToast(`已將 ${id} 加入錯題本`);
+      }
+      saveState();
+      renderStage();
+    }
+
+    function toggleMastered(id) {
+      const idx = state.mastered.indexOf(id);
+      if (idx >= 0) {
+        state.mastered.splice(idx, 1);
+      } else {
+        state.mastered.push(id);
+        const errIdx = state.errors.indexOf(id);
+        if (errIdx >= 0) state.errors.splice(errIdx, 1);
+      }
+      saveState();
+      renderStage();
+    }
+
+    function renderQuizStage(modeObj) {
+      const list = getItemsForMode(modeObj.id);
+      let idx = modeIndex[modeObj.id] || 0;
+      if (idx >= list.length) idx = 0;
+      const item = list[idx];
+      const record = state.answered[item.id];
+      const isErr = state.errors.includes(item.id);
+      const isCloze = modeObj.id === "語境填空" || item.category === "語境填空";
+
+      const stage = document.getElementById("stage-card");
+      stage.innerHTML = `
+        <div class="q-meta">
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <span class="pill">#${item.questionNo}｜${item.id}</span>
+            <span class="pill warn">${item.section}</span>
+            <span class="pill">${item.sourceTag}</span>
+            <span class="pill" style="background:#f3e8ff;color:#6b21a8;">${item.category}</span>
+          </div>
+          <div class="q-nav-inline">
+            <span style="font-size:13px;color:#475569;font-weight:700;">本區第 ${idx + 1} / ${list.length} 題</span>
+            <button class="btn-sm ${isErr ? "amber" : "gray"}" id="btn-toggle-err">
+              ${isErr ? "📌 已在錯題本" : "➕ 加入錯題本"}
+            </button>
+          </div>
+        </div>
+
+        <div class="word-stage">
+          <div class="word-display">${formatWordDisplay(item, !!record)}</div>
+          <div class="q-prompt">${formatPromptHtml(item)}</div>
+          ${isCloze ? `<div class="cloze-box"><strong>📖 語境句：</strong>${item.clozeSentence}</div>` : ""}
+        </div>
+
+        <div class="options-grid" id="options-grid">
+          ${item.options.map((opt, i) => {
+            let cls = "opt-btn";
+            if (record) {
+              if (opt === item.answer) cls += " correct";
+              else if (opt === record.selected) cls += " wrong";
+            }
+            const optHtml = item.section === "字音" ? renderVerticalZhuyinHtml(opt, "md") : opt;
+            return `<button class="${cls}" data-opt="${opt}" ${record ? "disabled" : ""}>
+              <span style="font-size:14px;color:#64748b;font-family:var(--ui);">${["A", "B", "C", "D"][i]}.</span>
+              <span>${optHtml}</span>
+            </button>`;
+          }).join("")}
+        </div>
+
+        <div class="explain-card ${record ? "show" : ""} ${record && !record.correct ? "wrong-mode" : ""}" id="explain-card">
+          <div class="explain-title">
+            <span>${record ? (record.correct ? "✅ 答對了！來看看音義口訣" : `❌ 再留意一下！正確答案是「${item.section === "字音" ? renderVerticalZhuyinHtml(item.answer, "sm") : item.answer}」`) : ""}</span>
+            <button class="btn-sm" id="btn-speak">🔊 朗讀詞語與例句</button>
+          </div>
+          <div class="explain-item"><strong>📘 詞語與標準音：</strong>${item.word}（目標字「${item.targetChar}」讀 ${renderVerticalZhuyinHtml(item.targetZhuyin, "sm")}）</div>
+          <div class="explain-item"><strong>📖 辭典釋義：</strong>${item.meaning}</div>
+          <div class="explain-item"><strong>💡 記憶口訣：</strong>${item.memoryTip}</div>
+          <div class="explain-item"><strong>✍️ 生活例句：</strong>${item.exampleSentence}</div>
+        </div>
+
+        <div class="nav-footer">
+          <div style="display:flex;gap:8px;">
+            <button class="btn-outline" id="btn-prev" ${idx === 0 ? "disabled" : ""}>⬅️ 上一題</button>
+            <button class="btn-outline" id="btn-next-unanswered">⏭️ 跳到未作答</button>
+          </div>
+          <button class="btn-primary" id="btn-next">${idx === list.length - 1 ? "回到第 1 題 ↻" : "下一題 ➡️"}</button>
+        </div>
+      `;
+
+      stage.querySelectorAll(".opt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const selected = btn.dataset.opt;
+          const correct = selected === item.answer;
+          state.answered[item.id] = { selected, correct };
+          if (!correct && !state.errors.includes(item.id)) {
+            state.errors.push(item.id);
+          }
+          if (correct) {
+            // 對音義配對也保留一般紀錄
+          }
+          saveState();
+          renderQuizStage(modeObj);
+        });
+      });
+
+      document.getElementById("btn-toggle-err").addEventListener("click", () => toggleErrorBook(item.id));
+      const speakBtn = document.getElementById("btn-speak");
+      if (speakBtn) {
+        speakBtn.addEventListener("click", () => speakText(`${item.word}。${item.exampleSentence}`));
+      }
+
+      document.getElementById("btn-prev").addEventListener("click", () => {
+        if (idx > 0) {
+          modeIndex[modeObj.id] = idx - 1;
+          renderQuizStage(modeObj);
+        }
+      });
+
+      document.getElementById("btn-next").addEventListener("click", () => {
+        modeIndex[modeObj.id] = (idx + 1) % list.length;
+        renderQuizStage(modeObj);
+      });
+
+      document.getElementById("btn-next-unanswered").addEventListener("click", () => {
+        const nextIdx = list.findIndex((x, i) => i > idx && !state.answered[x.id]);
+        const fallbackIdx = list.findIndex(x => !state.answered[x.id]);
+        const target = nextIdx >= 0 ? nextIdx : fallbackIdx;
+        if (target >= 0) {
+          modeIndex[modeObj.id] = target;
+          renderQuizStage(modeObj);
+        } else {
+          showToast("太棒了！這一關的題目全部都做完囉！");
+        }
+      });
+    }
+
+    function shuffleArr(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    let currentMatchGroupCache = null;
+
+    function renderMatchStage() {
+      const ordered = getOrderedItems();
+      const pool = matchScope === "category"
+        ? ordered.filter(x => x.category === "音義配對")
+        : ordered;
+      const totalGroups = Math.ceil(pool.length / 4);
+      if (matchGroupIdx >= totalGroups) matchGroupIdx = 0;
+
+      const groupItems = pool.slice(matchGroupIdx * 4, matchGroupIdx * 4 + 4);
+      const cacheKey = `${matchScope}-${matchGroupIdx}`;
+      if (!currentMatchGroupCache || currentMatchGroupCache.key !== cacheKey) {
+        currentMatchGroupCache = {
+          key: cacheKey,
+          left: shuffleArr(groupItems),
+          right: shuffleArr(groupItems)
+        };
+        matchedIds = new Set();
+        matchSelectedLeft = null;
+        matchSelectedRight = null;
+      }
+
+      const stage = document.getElementById("stage-card");
+      stage.innerHTML = `
+        <div class="q-meta">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+            <span class="pill">🧩 音義配對消除（第 ${matchGroupIdx + 1} / ${totalGroups} 組）</span>
+            <button class="btn-sm ${matchScope === "category" ? "" : "gray"}" id="btn-match-cat">音義專區（${ROUND_04_DATA.filter(x => x.category === "音義配對").length} 題）</button>
+            <button class="btn-sm ${matchScope === "all" ? "" : "gray"}" id="btn-match-all">全回 100 題大挑戰</button>
+          </div>
+          <span style="font-size:13px;color:#475569;">先點左邊詞語，再點右邊正確的詞義解釋！</span>
+        </div>
+
+        <div class="match-board">
+          <div class="match-col" id="match-left">
+            ${currentMatchGroupCache.left.map(it => {
+              const isMatched = matchedIds.has(it.id);
+              const isSel = matchSelectedLeft === it.id;
+              return `<button class="match-tile left-tile ${isMatched ? "matched" : ""} ${isSel ? "selected" : ""}" data-id="${it.id}" ${isMatched ? "disabled" : ""}>
+                <span>${it.word} <small style="font-size:13px;font-family:var(--ui);color:#1d4ed8;">(${it.targetChar}：${renderVerticalZhuyinHtml(it.targetZhuyin, "sm")})</small></span>
+              </button>`;
+            }).join("")}
+          </div>
+          <div class="match-col" id="match-right">
+            ${currentMatchGroupCache.right.map(it => {
+              const isMatched = matchedIds.has(it.id);
+              const isSel = matchSelectedRight === it.id;
+              return `<button class="match-tile ${isMatched ? "matched" : ""} ${isSel ? "selected" : ""}" data-id="${it.id}" ${isMatched ? "disabled" : ""}>
+                <span>${it.meaning.replace("（教育部《國語辭典簡編本》）", "")}</span>
+              </button>`;
+            }).join("")}
+          </div>
+        </div>
+
+        <div id="match-feedback" style="margin-top:14px;"></div>
+
+        <div class="nav-footer">
+          <button class="btn-outline" id="btn-match-prev" ${matchGroupIdx === 0 ? "disabled" : ""}>⬅️ 上一組</button>
+          <button class="btn-primary" id="btn-match-next">下一組 ➡️</button>
+        </div>
+      `;
+
+      document.getElementById("btn-match-cat").addEventListener("click", () => {
+        matchScope = "category";
+        matchGroupIdx = 0;
+        currentMatchGroupCache = null;
+        renderMatchStage();
+      });
+
+      document.getElementById("btn-match-all").addEventListener("click", () => {
+        matchScope = "all";
+        matchGroupIdx = 0;
+        currentMatchGroupCache = null;
+        renderMatchStage();
+      });
+
+      stage.querySelectorAll("#match-left .match-tile").forEach(btn => {
+        btn.addEventListener("click", () => {
+          matchSelectedLeft = btn.dataset.id;
+          checkMatchPair(groupItems);
+        });
+      });
+
+      stage.querySelectorAll("#match-right .match-tile").forEach(btn => {
+        btn.addEventListener("click", () => {
+          matchSelectedRight = btn.dataset.id;
+          checkMatchPair(groupItems);
+        });
+      });
+
+      document.getElementById("btn-match-prev").addEventListener("click", () => {
+        if (matchGroupIdx > 0) {
+          matchGroupIdx--;
+          currentMatchGroupCache = null;
+          renderMatchStage();
+        }
+      });
+
+      document.getElementById("btn-match-next").addEventListener("click", () => {
+        matchGroupIdx = (matchGroupIdx + 1) % totalGroups;
+        currentMatchGroupCache = null;
+        renderMatchStage();
+      });
+    }
+
+    function checkMatchPair(groupItems) {
+      if (matchSelectedLeft && matchSelectedRight) {
+        if (matchSelectedLeft === matchSelectedRight) {
+          const id = matchSelectedLeft;
+          matchedIds.add(id);
+          if (!state.answered[id]) {
+            const item = groupItems.find(x => x.id === id);
+            state.answered[id] = { selected: item.answer, correct: true };
+            saveState();
+          }
+          matchSelectedLeft = null;
+          matchSelectedRight = null;
+          renderMatchStage();
+          const item = groupItems.find(x => x.id === id);
+          document.getElementById("match-feedback").innerHTML = `
+            <div class="explain-card show">
+              <div class="explain-title"><span>✅ 配對成功！「${item.word}」</span></div>
+              <div class="explain-item"><strong>💡 記憶口訣：</strong>${item.memoryTip}</div>
+            </div>
+          `;
+        } else {
+          const badLeft = matchSelectedLeft;
+          if (!state.errors.includes(badLeft)) {
+            state.errors.push(badLeft);
+            saveState();
+          }
+          matchSelectedLeft = null;
+          matchSelectedRight = null;
+          renderMatchStage();
+          document.getElementById("match-feedback").innerHTML = `
+            <div class="explain-card show wrong-mode">
+              <div class="explain-title"><span>❌ 這個搭配不對喔，已幫你把該字加入錯題本，再試試看！</span></div>
+            </div>
+          `;
+        }
+      } else {
+        renderMatchStage();
+      }
+    }
+
+    function renderFlashStage() {
+      const ordered = getOrderedItems();
+      const pool = flashFilter === "errors"
+        ? ordered.filter(x => state.errors.includes(x.id))
+        : ordered;
+
+      const stage = document.getElementById("stage-card");
+      if (pool.length === 0) {
+        stage.innerHTML = `
+          <div style="text-align:center;padding:40px 20px;">
+            <h3>🎉 錯題本目前是空的！</h3>
+            <p style="color:#475569;">先切換回「全部 100 題」複習，或去做其他關卡挑戰吧！</p>
+            <button class="btn-primary" id="btn-flash-all">顯示全部 100 題</button>
+          </div>
+        `;
+        document.getElementById("btn-flash-all").addEventListener("click", () => {
+          flashFilter = "all";
+          modeIndex["閃卡挑戰"] = 0;
+          renderFlashStage();
+        });
+        return;
+      }
+
+      let idx = modeIndex["閃卡挑戰"] || 0;
+      if (idx >= pool.length) idx = 0;
+      const item = pool[idx];
+      const isErr = state.errors.includes(item.id);
+      const isMast = state.mastered.includes(item.id);
+
+      stage.innerHTML = `
+        <div class="q-meta">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <span class="pill">⚡ 第 ${idx + 1} / ${pool.length} 張</span>
+            <button class="btn-sm ${flashFilter === "all" ? "" : "gray"}" id="btn-f-all">全部 100 題</button>
+            <button class="btn-sm ${flashFilter === "errors" ? "amber" : "gray"}" id="btn-f-err">只看錯題本（${state.errors.length}）</button>
+          </div>
+          <span class="pill ${item.section === "字音" ? "warn" : ""}">${item.id}｜${item.section}</span>
+        </div>
+
+        <div class="flashcard-wrap">
+          <div class="flashcard ${flashFlipped ? "flipped" : ""}" id="flashcard-box">
+            ${!flashFlipped ? `
+              <div style="font-size:13px;color:#64748b;margin-bottom:10px;">點擊卡片翻面看標準答案與口訣 👇</div>
+              <div class="word-display" style="margin-bottom:10px;">${formatWordDisplay(item, false)}</div>
+              <div style="font-size:16px;font-weight:700;color:#1e293b;">
+                ${item.section === "字音" ? `請說出「${item.targetChar}」的標準注音與詞義` : `請說出「${renderVerticalZhuyinHtml(item.targetZhuyin, "sm")}」的正確國字與筆畫`}
+              </div>
+            ` : `
+              <div class="explain-title">
+                <span style="font-size:24px;font-family:var(--kai);">${item.word} → 「${item.targetChar}」(${renderVerticalZhuyinHtml(item.targetZhuyin, "sm")})</span>
+                <button class="btn-sm" id="btn-flash-speak">🔊 朗讀</button>
+              </div>
+              <div class="explain-item"><strong>📖 辭典釋義：</strong>${item.meaning}</div>
+              <div class="explain-item"><strong>💡 記憶口訣：</strong>${item.memoryTip}</div>
+              <div class="explain-item"><strong>✍️ 生活例句：</strong>${item.exampleSentence}</div>
+            `}
+          </div>
+        </div>
+
+        <div class="nav-footer">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn-outline" id="btn-f-prev" ${idx === 0 ? "disabled" : ""}>⬅️ 上一張</button>
+            <button class="btn-sm ${isMast ? "" : "gray"}" id="btn-f-master">${isMast ? "✅ 已標記熟練" : "⬜ 標記已熟練"}</button>
+            <button class="btn-sm ${isErr ? "amber" : "gray"}" id="btn-f-book">${isErr ? "📌 已在錯題本" : "➕ 加入錯題本"}</button>
+          </div>
+          <button class="btn-primary" id="btn-f-next">${idx === pool.length - 1 ? "回到第 1 張 ↻" : "下一張 ➡️"}</button>
+        </div>
+      `;
+
+      document.getElementById("btn-f-all").addEventListener("click", () => {
+        flashFilter = "all";
+        modeIndex["閃卡挑戰"] = 0;
+        flashFlipped = false;
+        renderFlashStage();
+      });
+
+      document.getElementById("btn-f-err").addEventListener("click", () => {
+        flashFilter = "errors";
+        modeIndex["閃卡挑戰"] = 0;
+        flashFlipped = false;
+        renderFlashStage();
+      });
+
+      document.getElementById("flashcard-box").addEventListener("click", (e) => {
+        if (e.target.id === "btn-flash-speak") return;
+        flashFlipped = !flashFlipped;
+        renderFlashStage();
+      });
+
+      const speakBtn = document.getElementById("btn-flash-speak");
+      if (speakBtn) {
+        speakBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          speakText(`${item.word}。${item.exampleSentence}`);
+        });
+      }
+
+      document.getElementById("btn-f-master").addEventListener("click", () => toggleMastered(item.id));
+      document.getElementById("btn-f-book").addEventListener("click", () => toggleErrorBook(item.id));
+
+      document.getElementById("btn-f-prev").addEventListener("click", () => {
+        if (idx > 0) {
+          modeIndex["閃卡挑戰"] = idx - 1;
+          flashFlipped = false;
+          renderFlashStage();
+        }
+      });
+
+      document.getElementById("btn-f-next").addEventListener("click", () => {
+        modeIndex["閃卡挑戰"] = (idx + 1) % pool.length;
+        flashFlipped = false;
+        renderFlashStage();
+      });
+    }
+
+    function renderStage() {
+      const modeObj = MODES.find(m => m.id === currentMode);
+      if (modeObj.type === "quiz") renderQuizStage(modeObj);
+      else if (modeObj.type === "match") renderMatchStage();
+      else renderFlashStage();
+    }
+
+    document.getElementById("btn-copy-errors").addEventListener("click", async () => {
+      if (state.errors.length === 0) {
+        showToast("目前沒有任何錯題！");
+        return;
+      }
+      const sorted = [...state.errors].sort();
+      const text = `第 4 回（線上互動）錯題：${sorted.join(", ")}`;
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast("已複製錯題編碼清單到剪貼簿！");
+      } catch (e) {
+        prompt("請複製以下錯題編碼清單：", text);
+      }
+    });
+
+    document.getElementById("btn-download-errors").addEventListener("click", () => {
+      const errorItems = ROUND_04_DATA.filter(x => state.errors.includes(x.id)).map(x => ({
+        ...x,
+        errorSources: ["interactive"],
+        firstWrongDate: new Date().toISOString().slice(0, 10),
+        lastWrongDate: new Date().toISOString().slice(0, 10),
+        wrongCount: 1,
+        consecutiveWrongDays: 1,
+        status: "active"
+      }));
+      const blob = new Blob([JSON.stringify({ round: "R04", source: "interactive", items: errorItems }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "r04_interactive_errors.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`已下載 ${errorItems.length} 題互動錯題 JSON`);
+    });
+
+    document.getElementById("btn-shuffle-order").addEventListener("click", () => {
+      state.order = createShuffledOrder();
+      MODES.forEach(m => modeIndex[m.id] = 0);
+      matchGroupIdx = 0;
+      currentMatchGroupCache = null;
+      flashFlipped = false;
+      saveState();
+      renderStage();
+      showToast("已重新洗牌題目順序（混合字音與字形）！");
+    });
+
+    const BACKUP_KEY = STORAGE_KEY + "_backup";
+    function refreshBackupButton() {
+      const btn = document.getElementById("btn-restore-backup");
+      if (!btn) return;
+      try {
+        const raw = localStorage.getItem(BACKUP_KEY);
+        btn.style.display = raw ? "inline-flex" : "none";
+      } catch (e) {}
+    }
+
+    document.getElementById("btn-restore-backup").addEventListener("click", () => {
+      try {
+        const raw = localStorage.getItem(BACKUP_KEY);
+        if (!raw) {
+          showToast("目前沒有可復原的備份紀錄");
+          return;
+        }
+        const snap = JSON.parse(raw);
+        if (snap && snap.data) {
+          state = snap.data;
+          localStorage.removeItem(BACKUP_KEY);
+          saveState();
+          renderStage();
+          refreshBackupButton();
+          showToast("已成功復原清除前的練習進度與錯題本！");
+        }
+      } catch (e) {
+        showToast("備份讀取失敗");
+      }
+    });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      const code = prompt("【家長防誤觸鎖】確定要清除第 4 回的所有練習進度與錯題本嗎？\n為避免小朋友誤按，請輸入驗證碼「0000」以繼續：");
+      if (code === null) return;
+      if (code.trim() !== "0000") {
+        showToast("驗證碼錯誤，已取消重置！");
+        return;
+      }
+      try {
+        localStorage.setItem(BACKUP_KEY, JSON.stringify({ savedAt: new Date().toISOString(), data: state }));
+      } catch (e) {}
+      state = { answered: {}, errors: [], mastered: [], order: createShuffledOrder() };
+      saveState();
+      renderStage();
+      refreshBackupButton();
+      showToast("已重置第 4 回練習進度（可於下方家長區一鍵復原）");
+    });
+
+    refreshBackupButton();
+
+    updateStats();
+    renderStage();
+  </script>
+</body>
+</html>
