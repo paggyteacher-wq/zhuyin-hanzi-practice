@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>【第 8 回｜R08】國小三年級字音字形模擬試卷與解答卷（假日卷）</title>
+  <style id="dynamic-page-style">
+    @page { size: A3 landscape; margin: 7mm; }
+  </style>
+  <style>
+    :root {
+      --kai-font: "DFKai-SB", "BiauKai", "標楷體", "TW-Kai", "KaiTi", serif;
+      --ui-font: "Microsoft JhengHei", "PingFang TC", "Noto Sans TC", sans-serif;
+      --border-main: #111;
+      --accent: #1d4ed8;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: #e5e7eb;
+      color: #111;
+      font-family: var(--ui-font);
+    }
+
+    /* 螢幕操作控制列（列印時隱藏） */
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #1e293b;
+      color: #fff;
+      padding: 10px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    .toolbar-title {
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      background: #3b82f6;
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn-group {
+      display: inline-flex;
+      background: #0f172a;
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+    }
+
+    button {
+      border: none;
+      cursor: pointer;
+      font-family: var(--ui-font);
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 6px 12px;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn {
+      background: transparent;
+      color: #cbd5e1;
+    }
+
+    .mode-btn.active {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .action-btn {
+      background: #10b981;
+      color: #fff;
+    }
+
+    .action-btn:hover { background: #059669; }
+
+    .toggle-btn {
+      background: #475569;
+      color: #fff;
+    }
+
+    .toggle-btn.active {
+      background: #f59e0b;
+      color: #111;
+    }
+
+    .hint-bar {
+      background: #fef3c7;
+      color: #78350f;
+      font-size: 12.5px;
+      padding: 6px 18px;
+      border-bottom: 1px solid #fde68a;
+      text-align: center;
+    }
+
+    /* 試卷頁面容器 */
+    .sheets-container {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .sheet {
+      background: #fff;
+      position: relative;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+      padding: 6mm 7mm;
+      page-break-after: always;
+      break-after: page;
+    }
+
+    .sheet:last-child {
+      page-break-after: auto;
+      break-after: auto;
+    }
+
+    .sheet.size-a3 {
+      width: 406mm;
+      height: 281mm;
+      padding: 5mm 6mm;
+    }
+
+    .sheet.size-a4-land {
+      width: 285mm;
+      height: 196mm;
+      padding: 5mm 5mm;
+    }
+
+    .sheet.size-a4-port {
+      width: 198mm;
+      height: 281mm;
+      padding: 5mm 5mm;
+    }
+
+    .sheet.size-a4-port.sheet-left .grid-area {
+      max-width: calc(100% - 17mm);
+    }
+
+    /* 四角拍照定位標記 */
+    .corner {
+      position: absolute;
+      width: 5mm;
+      height: 5mm;
+      border-color: #000;
+      border-style: solid;
+      pointer-events: none;
+    }
+    .corner.tl { top: 2mm; left: 2mm; border-width: 1.8px 0 0 1.8px; }
+    .corner.tr { top: 2mm; right: 2mm; border-width: 1.8px 1.8px 0 0; }
+    .corner.bl { bottom: 2mm; left: 2mm; border-width: 0 0 1.8px 1.8px; }
+    .corner.br { bottom: 2mm; right: 2mm; border-width: 0 1.8px 1.8px 0; }
+
+    .sheet-code-tag {
+      position: absolute;
+      top: 2mm;
+      left: 9mm;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      border: 1px solid #000;
+      padding: 1px 6px;
+      background: #fff;
+    }
+
+    .sheet-body {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: row-reverse; /* 右側為標題欄，左側為試題格 */
+      gap: 3mm;
+    }
+
+    /* 右側直書標題與填寫日期欄 */
+    .sidebar {
+      width: 18mm;
+      flex-shrink: 0;
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+      font-family: var(--kai-font);
+      border-left: 1.2px solid #000;
+      padding-left: 2mm;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 4mm;
+      line-height: 1.5;
+    }
+
+    .size-a4-land .sidebar {
+      width: 11.5mm;
+      padding-left: 1.5mm;
+      line-height: 1.35;
+    }
+    .size-a4-land .sheet-body { gap: 2mm; }
+
+    .sidebar-title {
+      font-size: 15pt;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+    }
+
+    .size-a4-land .sidebar-title {
+      font-size: 12pt;
+    }
+
+    .sidebar-date {
+      font-size: 11.5pt;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    .size-a4-land .sidebar-date {
+      font-size: 9.5pt;
+    }
+
+    /* 試題網格區 */
+    .grid-area {
+      flex: 1;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2mm;
+    }
+
+    .size-a3 .grid-area,
+    .size-a4-port .grid-area {
+      justify-content: space-between;
+      gap: 2mm;
+    }
+
+    .size-a4-land .grid-area {
+      justify-content: flex-start;
+      gap: 4mm;
+    }
+
+    .row-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .size-a3 .row-wrap,
+    .size-a4-port .row-wrap {
+      flex: 0 0 23.5%;
+    }
+
+    .size-a4-land .row-wrap {
+      flex: 0 0 48%;
+    }
+
+    .section-tag {
+      font-family: var(--kai-font);
+      font-size: 9pt;
+      font-weight: 700;
+      text-align: right;
+      margin-bottom: 0.8mm;
+      color: #111;
+    }
+
+    .q-row {
+      flex: 1;
+      display: grid;
+      direction: rtl; /* 第1題在最右，第25題在最左 */
+      gap: 0.3mm;
+      align-items: stretch;
+    }
+    .size-a4-land .q-row { gap: 0.15mm; }
+    .size-a4-port .q-row { gap: 0.25mm; }
+
+    .q-row.cols-25 { grid-template-columns: repeat(25, 1fr); }
+    .q-row.cols-13 { grid-template-columns: repeat(13, 1fr); }
+    .q-row.cols-12 { grid-template-columns: repeat(12, 1fr); }
+
+    .q-cell {
+      direction: ltr;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0.4mm 0.15mm;
+    }
+    .size-a4-land .q-cell { padding: 0.3mm 0; }
+
+    /* 題號上方獨立塗黑辨識小方格 */
+    .err-box {
+      width: 3.6mm;
+      height: 3.6mm;
+      border: 1.1px solid #222;
+      margin-bottom: 0.8mm;
+      flex-shrink: 0;
+      background: #fff;
+    }
+
+    .q-num {
+      font-family: var(--ui-font);
+      font-size: 8.5pt;
+      font-weight: 700;
+      line-height: 1;
+      margin-bottom: 1mm;
+      color: #111;
+    }
+
+    /* 作答方框：對齊 114 全國語文競賽規格（A3 為 13.0×17.0mm；A4 橫式為 10.0×14.0mm） */
+    .ans-box {
+      width: 13.0mm;
+      height: 17.0mm;
+      border: 1px solid #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-bottom: 1.4mm;
+      background: #fff;
+      font-family: var(--kai-font);
+    }
+
+    .size-a4-port .ans-box {
+      width: 12.2mm;
+      height: 16.5mm;
+    }
+
+    .size-a4-land .ans-box {
+      width: 10.0mm;
+      height: 14.0mm;
+    }
+
+    .ans-box.highlight-note {
+      background: #fef9c3;
+    }
+
+    /* 解答國字：取消粗體（避免標楷體合成粗體筆畫黏糊），字體加大更清晰 */
+    .ans-char {
+      font-family: var(--kai-font);
+      font-size: 20pt;
+      line-height: 1;
+      color: #064e3b;
+      font-weight: 400;
+    }
+
+    .size-a4-land .ans-char {
+      font-size: 17pt;
+    }
+
+    /* 直書詞語區（2~4字）：逐字垂直置中對齊，注音格依符號數自動撐開絕不重疊 */
+    .word-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 0.6mm;
+      width: 100%;
+      flex: 1;
+      font-family: var(--kai-font);
+      padding-top: 0.6mm;
+    }
+
+    .ch {
+      width: 100%;
+      height: 5.4mm;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14pt;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .size-a4-land .ch {
+      height: 4.9mm;
+      font-size: 12.6pt;
+    }
+
+    .ch-inner {
+      display: inline-block;
+      position: relative;
+      line-height: 1;
+    }
+
+    /* 甲、字音部分：目標字左側私名號（改用 border-left 繪製，確保瀏覽器關閉「背景圖形」時仍 100% 印出） */
+    .target-pron .ch-inner::before {
+      content: "";
+      position: absolute;
+      left: -3px;
+      top: 7%;
+      bottom: 7%;
+      width: 0;
+      border-left: 1.8px solid #000;
+      background: transparent;
+    }
+
+    /* 直排注音元件（用於乙部題目字位與甲部解答框） */
+    .zy-slot {
+      width: 100%;
+      min-height: 5.4mm;
+      height: auto;
+      padding: 0.6mm 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--kai-font);
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .size-a4-land .zy-slot {
+      min-height: 4.6mm;
+      padding: 0.4mm 0;
+    }
+
+    .ans-box .zy-slot {
+      width: auto;
+      min-height: 0;
+      height: auto;
+      padding: 0;
+    }
+
+    .zy-core {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .zy-dot {
+      font-size: 7.5pt;
+      line-height: 0.5;
+      margin-bottom: 1px;
+      font-weight: 700;
+    }
+
+    .zy-syms {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 7.4pt;
+      line-height: 1.04;
+      font-weight: 600;
+    }
+
+    .zy-syms.len-3 {
+      font-size: 6.4pt;
+      line-height: 1.02;
+    }
+
+    .size-a4-land .zy-syms {
+      font-size: 6.4pt;
+      line-height: 1.02;
+    }
+
+    .size-a4-land .zy-syms.len-3 {
+      font-size: 5.6pt;
+      line-height: 1;
+    }
+
+    .ans-box .zy-syms {
+      font-size: 9.6pt;
+      line-height: 1.04;
+      color: #064e3b;
+      font-weight: 400;
+    }
+
+    .ans-box .zy-syms.len-3 {
+      font-size: 8.4pt;
+      line-height: 1.02;
+    }
+
+    .size-a4-land .ans-box .zy-syms {
+      font-size: 8.2pt;
+      line-height: 1.02;
+    }
+
+    .size-a4-land .ans-box .zy-syms.len-3 {
+      font-size: 7.0pt;
+      line-height: 1.0;
+    }
+
+    .zy-last {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ans-box .zy-dot,
+    .ans-box .zy-tone {
+      color: #064e3b;
+      font-weight: 400;
+    }
+
+    /* 聲調符號緊貼末碼右側，確保注音符號本身永遠正對國字中軸線 */
+    .zy-tone {
+      position: absolute;
+      left: calc(100% + 1px);
+      top: -0.1em;
+      font-size: 7.2pt;
+      line-height: 1;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .size-a4-land .zy-tone {
+      font-size: 6pt;
+    }
+
+    .ans-box .zy-tone {
+      font-size: 8.5pt;
+      top: -0.08em;
+    }
+    .size-a4-land .ans-box .zy-tone {
+      font-size: 7.4pt;
+    }
+
+    /* 文字解答矩陣與易錯補充頁面 */
+    .notes-sheet {
+      width: 285mm;
+      background: #fff;
+      padding: 10mm 12mm;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.15);
+      page-break-after: auto;
+    }
+
+    .notes-sheet h2 {
+      margin: 0 0 8px 0;
+      font-size: 16pt;
+      border-bottom: 2px solid #1e293b;
+      padding-bottom: 6px;
+    }
+
+    .notes-sheet h3 {
+      margin: 12px 0 6px 0;
+      font-size: 12pt;
+      color: #1e3a8a;
+    }
+
+    table.ans-matrix {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5pt;
+      margin-bottom: 10px;
+    }
+
+    table.ans-matrix th,
+    table.ans-matrix td {
+      border: 1px solid #94a3b8;
+      padding: 4px 6px;
+      text-align: center;
+    }
+
+    table.ans-matrix th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+
+    .matrix-word {
+      color: #475569;
+      font-size: 9.5pt;
+      font-family: var(--kai-font);
+    }
+
+    .matrix-ans {
+      font-weight: 700;
+      color: #0f172a;
+      font-family: var(--kai-font);
+    }
+
+    .tips-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 10.5pt;
+      line-height: 1.65;
+    }
+
+    .tips-box ul {
+      margin: 6px 0 0 0;
+      padding-left: 20px;
+    }
+
+    .join-guide {
+      position: absolute;
+      top: 6mm;
+      bottom: 6mm;
+      width: 0;
+      border-left: 1px dashed #94a3b8;
+    }
+    .join-guide.left-edge { left: 2mm; }
+    .join-guide.right-edge { right: 2mm; }
+
+    .hidden-section {
+      display: none !important;
+    }
+
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #fff; }
+      .toolbar, .hint-bar { display: none !important; }
+      .sheets-container { padding: 0; gap: 0; }
+      .sheet, .notes-sheet {
+        box-shadow: none !important;
+        margin: 0 !important;
+      }
+      .notes-sheet {
+        width: 100%;
+        padding: 6mm 8mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="toolbar-title">
+      <span>📄 國小三年級字音字形模擬試卷｜第 8 回</span>
+      <span class="badge">卷碼 R08</span>
+      <span class="badge" style="background:#0f766e;">假日卷｜10 分鐘｜100 題</span>
+    </div>
+    <div class="toolbar-controls">
+      <div class="btn-group" aria-label="列印尺寸切換">
+        <button class="mode-btn active" data-mode="a3">A3 原尺寸（單張）</button>
+        <button class="mode-btn" data-mode="a4-section">2 張 A4 橫式（字音／字形分開）</button>
+        <button class="mode-btn" data-mode="a4-tile">2 張 A4 直式（1:1 左右拼接）</button>
+      </div>
+      <button class="toggle-btn active" id="toggle-answer-sheet">含視覺解答卷：開啟</button>
+      <button class="toggle-btn active" id="toggle-notes-sheet">含文字對照表：開啟</button>
+      <button class="action-btn" onclick="window.print()">🖨️ 列印試卷 / 存成 PDF</button>
+    </div>
+  </div>
+  <div class="hint-bar">
+    批改小提醒：孩子作答於「作答方框」內；寫錯的題目請家長將<strong>題號正上方「小方格」塗黑</strong>，即可拍照上傳自動記錄錯題！
+  </div>
+
+  <main class="sheets-container" id="sheets-container"></main>
+
+  <script>
+    const ROUND_08 = {
+      round: 4,
+      roundCode: "R08",
+      title: "國小三年級語文競賽第 8 回模擬試題",
+      items: [
+        {no:1,id:"R08-001",sec:"字音",w:"威風",ti:0,zy:"ㄨㄟ"},
+        {no:2,id:"R08-002",sec:"字音",w:"損失",ti:0,zy:"ㄙㄨㄣˇ"},
+        {no:3,id:"R08-003",sec:"字音",w:"填飽",ti:0,zy:"ㄊㄧㄢˊ"},
+        {no:4,id:"R08-004",sec:"字音",w:"胃口",ti:0,zy:"ㄨㄟˋ"},
+        {no:5,id:"R08-005",sec:"字音",w:"反撲",ti:1,zy:"ㄆㄨ"},
+        {no:6,id:"R08-006",sec:"字音",w:"逃跑",ti:0,zy:"ㄊㄠˊ"},
+        {no:7,id:"R08-007",sec:"字音",w:"陡坡",ti:0,zy:"ㄉㄡˇ"},
+        {no:8,id:"R08-008",sec:"字音",w:"驚慌失措",ti:3,zy:"ㄘㄨㄛˋ"},
+        {no:9,id:"R08-009",sec:"字音",w:"歌謠",ti:1,zy:"ㄧㄠˊ"},
+        {no:10,id:"R08-010",sec:"字音",w:"跌跤",ti:1,zy:"ㄐㄧㄠ"},
+        {no:11,id:"R08-011",sec:"字音",w:"糟糕",ti:0,zy:"ㄗㄠ"},
+        {no:12,id:"R08-012",sec:"字音",w:"唉聲嘆氣",ti:0,zy:"ㄞ"},
+        {no:13,id:"R08-013",sec:"字音",w:"彤霞",ti:0,zy:"ㄊㄨㄥˊ"},
+        {no:14,id:"R08-014",sec:"字音",w:"堵塞",ti:1,zy:"ㄙㄜˋ"},
+        {no:15,id:"R08-015",sec:"字音",w:"城隅",ti:1,zy:"ㄩˊ"},
+        {no:16,id:"R08-016",sec:"字音",w:"水蛭",ti:1,zy:"ㄓˋ"},
+        {no:17,id:"R08-017",sec:"字音",w:"筍籜",ti:1,zy:"ㄊㄨㄛˋ"},
+        {no:18,id:"R08-018",sec:"字音",w:"提撕",ti:1,zy:"ㄙ"},
+        {no:19,id:"R08-019",sec:"字音",w:"偽幣",ti:0,zy:"ㄨㄟˇ"},
+        {no:20,id:"R08-020",sec:"字音",w:"畚斗",ti:0,zy:"ㄅㄣˇ"},
+        {no:21,id:"R08-021",sec:"字音",w:"槐月",ti:0,zy:"ㄏㄨㄞˊ"},
+        {no:22,id:"R08-022",sec:"字音",w:"鹹粿粽",ti:1,zy:"ㄍㄨㄛˇ"},
+        {no:23,id:"R08-023",sec:"字音",w:"一晃眼",ti:1,zy:"ㄏㄨㄤˇ"},
+        {no:24,id:"R08-024",sec:"字音",w:"通緝犯",ti:1,zy:"ㄑㄧˋ"},
+        {no:25,id:"R08-025",sec:"字音",w:"啃骨頭",ti:0,zy:"ㄎㄣˇ"},
+        {no:26,id:"R08-026",sec:"字音",w:"熱痙攣",ti:1,zy:"ㄐㄧㄥˋ"},
+        {no:27,id:"R08-027",sec:"字音",w:"自古迄今",ti:2,zy:"ㄑㄧˋ"},
+        {no:28,id:"R08-028",sec:"字音",w:"此話當真",ti:2,zy:"ㄉㄤˋ"},
+        {no:29,id:"R08-029",sec:"字音",w:"玳瑁寶玉",ti:1,zy:"ㄇㄠˋ"},
+        {no:30,id:"R08-030",sec:"字音",w:"辦事毛糙",ti:3,zy:"ㄘㄠ"},
+        {no:31,id:"R08-031",sec:"字音",w:"匹婦之明",ti:0,zy:"ㄆㄧˇ"},
+        {no:32,id:"R08-032",sec:"字音",w:"積微成著",ti:3,zy:"ㄓㄨˋ"},
+        {no:33,id:"R08-033",sec:"字音",w:"外幣兌換",ti:2,zy:"ㄉㄨㄟˋ"},
+        {no:34,id:"R08-034",sec:"字音",w:"波濤洶湧",ti:1,zy:"ㄊㄠˊ"},
+        {no:35,id:"R08-035",sec:"字音",w:"公然侮辱",ti:2,zy:"ㄨˇ"},
+        {no:36,id:"R08-036",sec:"字音",w:"揚眉奮髯",ti:3,zy:"ㄖㄢˊ"},
+        {no:37,id:"R08-037",sec:"字音",w:"抽取佣金",ti:2,zy:"ㄩㄥˋ"},
+        {no:38,id:"R08-038",sec:"字音",w:"豆剖瓜分",ti:1,zy:"ㄆㄡˇ"},
+        {no:39,id:"R08-039",sec:"字音",w:"忖度慎思",ti:1,zy:"ㄉㄨㄛˋ"},
+        {no:40,id:"R08-040",sec:"字音",w:"踉踉蹡蹡",ti:2,zy:"ㄑㄧㄤ"},
+        {no:41,id:"R08-041",sec:"字音",w:"吮指回味",ti:0,zy:"ㄕㄨㄣˇ"},
+        {no:42,id:"R08-042",sec:"字音",w:"引人發噱",ti:3,zy:"ㄐㄩㄝˊ"},
+        {no:43,id:"R08-043",sec:"字音",w:"紛至沓來",ti:2,zy:"ㄊㄚˋ"},
+        {no:44,id:"R08-044",sec:"字音",w:"膚色黝黑",ti:2,zy:"ㄧㄡˇ"},
+        {no:45,id:"R08-045",sec:"字音",w:"折戟沉沙",ti:1,zy:"ㄐㄧˇ"},
+        {no:46,id:"R08-046",sec:"字音",w:"刈除",ti:0,zy:"ㄧˋ"},
+        {no:47,id:"R08-047",sec:"字音",w:"惋惜",ti:0,zy:"ㄨㄢˋ"},
+        {no:48,id:"R08-048",sec:"字音",w:"豬圈",ti:1,zy:"ㄐㄩㄢˋ"},
+        {no:49,id:"R08-049",sec:"字音",w:"臉頰緋紅",ti:2,zy:"ㄈㄟ"},
+        {no:50,id:"R08-050",sec:"字音",w:"火星迸發",ti:2,zy:"ㄅㄥˋ"},
+        {no:51,id:"R08-051",sec:"字形",w:"足夠",ti:1,zy:"ㄍㄡˋ"},
+        {no:52,id:"R08-052",sec:"字形",w:"槍聲",ti:0,zy:"ㄑㄧㄤ"},
+        {no:53,id:"R08-053",sec:"字形",w:"跌倒",ti:0,zy:"ㄉㄧㄝˊ"},
+        {no:54,id:"R08-054",sec:"字形",w:"編寫",ti:0,zy:"ㄅㄧㄢ"},
+        {no:55,id:"R08-055",sec:"字形",w:"提醒",ti:0,zy:"ㄊㄧˊ"},
+        {no:56,id:"R08-056",sec:"字形",w:"糕點",ti:0,zy:"ㄍㄠ"},
+        {no:57,id:"R08-057",sec:"字形",w:"居民",ti:1,zy:"ㄇㄧㄣˊ"},
+        {no:58,id:"R08-058",sec:"字形",w:"老伯",ti:1,zy:"ㄅㄛˊ"},
+        {no:59,id:"R08-059",sec:"字形",w:"千萬",ti:1,zy:"ㄨㄢˋ"},
+        {no:60,id:"R08-060",sec:"字形",w:"香菇",ti:1,zy:"ㄍㄨ"},
+        {no:61,id:"R08-061",sec:"字形",w:"排列",ti:1,zy:"ㄌㄧㄝˋ"},
+        {no:62,id:"R08-062",sec:"字形",w:"圓潤",ti:1,zy:"ㄖㄨㄣˋ"},
+        {no:63,id:"R08-063",sec:"字形",w:"跟隨",ti:1,zy:"ㄙㄨㄟˊ"},
+        {no:64,id:"R08-064",sec:"字形",w:"及時雨",ti:0,zy:"ㄐㄧˊ"},
+        {no:65,id:"R08-065",sec:"字形",w:"賢喬梓",ti:1,zy:"ㄑㄧㄠˊ"},
+        {no:66,id:"R08-066",sec:"字形",w:"豁免權",ti:0,zy:"ㄏㄨㄛˋ"},
+        {no:67,id:"R08-067",sec:"字形",w:"蘊藏量",ti:0,zy:"ㄩㄣˋ"},
+        {no:68,id:"R08-068",sec:"字形",w:"貪瀆罪",ti:1,zy:"ㄉㄨˊ"},
+        {no:69,id:"R08-069",sec:"字形",w:"發刊詞",ti:1,zy:"ㄎㄢ"},
+        {no:70,id:"R08-070",sec:"字形",w:"履歷表",ti:0,zy:"ㄌㄩˇ"},
+        {no:71,id:"R08-071",sec:"字形",w:"臭皮囊",ti:2,zy:"ㄋㄤˊ"},
+        {no:72,id:"R08-072",sec:"字形",w:"視網膜",ti:2,zy:"ㄇㄛˊ"},
+        {no:73,id:"R08-073",sec:"字形",w:"捕蠅草",ti:0,zy:"ㄅㄨˇ"},
+        {no:74,id:"R08-074",sec:"字形",w:"准考證",ti:0,zy:"ㄓㄨㄣˇ"},
+        {no:75,id:"R08-075",sec:"字形",w:"產品滯銷",ti:2,zy:"ㄓˋ"},
+        {no:76,id:"R08-076",sec:"字形",w:"外籍勞工",ti:1,zy:"ㄐㄧˊ"},
+        {no:77,id:"R08-077",sec:"字形",w:"輻射冷卻",ti:0,zy:"ㄈㄨˊ"},
+        {no:78,id:"R08-078",sec:"字形",w:"推陳出新",ti:1,zy:"ㄔㄣˊ"},
+        {no:79,id:"R08-079",sec:"字形",w:"過庭之訓",ti:1,zy:"ㄊㄧㄥˊ"},
+        {no:80,id:"R08-080",sec:"字形",w:"逃之夭夭",ti:2,zy:"ㄧㄠ"},
+        {no:81,id:"R08-081",sec:"字形",w:"青紅皂白",ti:2,zy:"ㄗㄠˋ"},
+        {no:82,id:"R08-082",sec:"字形",w:"臨財不苟",ti:3,zy:"ㄍㄡˇ"},
+        {no:83,id:"R08-083",sec:"字形",w:"貧而無諂",ti:3,zy:"ㄔㄢˇ"},
+        {no:84,id:"R08-084",sec:"字形",w:"詐欺斂財",ti:2,zy:"ㄌㄧㄢˋ"},
+        {no:85,id:"R08-085",sec:"字形",w:"頗有斬獲",ti:2,zy:"ㄓㄢˇ"},
+        {no:86,id:"R08-086",sec:"字形",w:"脫卸重擔",ti:1,zy:"ㄒㄧㄝˋ"},
+        {no:87,id:"R08-087",sec:"字形",w:"不落窠臼",ti:3,zy:"ㄐㄧㄡˋ"},
+        {no:88,id:"R08-088",sec:"字形",w:"守信踐約",ti:2,zy:"ㄐㄧㄢˋ"},
+        {no:89,id:"R08-089",sec:"字形",w:"流民乞丐",ti:3,zy:"ㄍㄞˋ"},
+        {no:90,id:"R08-090",sec:"字形",w:"心無旁騖",ti:3,zy:"ㄨˋ"},
+        {no:91,id:"R08-091",sec:"字形",w:"負手踱步",ti:2,zy:"ㄉㄨㄛˋ"},
+        {no:92,id:"R08-092",sec:"字形",w:"戍守國土",ti:0,zy:"ㄕㄨˋ"},
+        {no:93,id:"R08-093",sec:"字形",w:"噙著淚水",ti:0,zy:"ㄑㄧㄣˊ"},
+        {no:94,id:"R08-094",sec:"字形",w:"陌路相逢",ti:0,zy:"ㄇㄛˋ"},
+        {no:95,id:"R08-095",sec:"字形",w:"有玷家聲",ti:1,zy:"ㄉㄧㄢˋ"},
+        {no:96,id:"R08-096",sec:"字形",w:"裝潢門面",ti:1,zy:"ㄏㄨㄤˊ"},
+        {no:97,id:"R08-097",sec:"字形",w:"石膏像",ti:1,zy:"ㄍㄠ"},
+        {no:98,id:"R08-098",sec:"字形",w:"舐犢情深",ti:0,zy:"ㄕˋ"},
+        {no:99,id:"R08-099",sec:"字形",w:"挺身而出",ti:0,zy:"ㄊㄧㄥˇ"},
+        {no:100,id:"R08-100",sec:"字形",w:"深自警惕",ti:3,zy:"ㄊㄧˋ"}
+      ]
+    
+    };
+
+    const HIGHLIGHT_NOS = new Set([2, 8, 10, 14, 24, 28, 32, 39, 43, 46, 48, 50, 51, 70, 98]);
+
+    let currentMode = "a3";
+    let showAnswerSheet = true;
+    let showNotesSheet = true;
+
+    function renderVerticalZhuyin(zy) {
+      let rest = zy;
+      let dot = "";
+      let tone = "";
+      if (rest.startsWith("˙")) {
+        dot = "˙";
+        rest = rest.slice(1);
+      }
+      const last = rest.slice(-1);
+      if ("ˊˇˋ".includes(last)) {
+        tone = last;
+        rest = rest.slice(0, -1);
+      }
+      const symList = Array.from(rest);
+      const lenClass = symList.length >= 3 ? " len-3" : "";
+      const symsHtml = symList.map((s, idx) =>
+        idx === symList.length - 1
+          ? `<span class="zy-last">${s}${tone ? `<span class="zy-tone">${tone}</span>` : ""}</span>`
+          : `<span>${s}</span>`
+      ).join("");
+      return `
+        <span class="zy-slot">
+          <span class="zy-core">
+            ${dot ? `<span class="zy-dot">˙</span>` : ""}
+            <span class="zy-syms${lenClass}">${symsHtml}</span>
+          </span>
+        </span>
+      `;
+    }
+
+    function renderQuestionCell(item, isAnswer) {
+      const chars = Array.from(item.w);
+      let wordHtml = "";
+      if (item.sec === "字音") {
+        wordHtml = chars.map((ch, idx) =>
+          idx === item.ti
+            ? `<span class="ch target-pron"><span class="ch-inner">${ch}</span></span>`
+            : `<span class="ch"><span class="ch-inner">${ch}</span></span>`
+        ).join("");
+      } else {
+        wordHtml = chars.map((ch, idx) =>
+          idx === item.ti
+            ? renderVerticalZhuyin(item.zy)
+            : `<span class="ch"><span class="ch-inner">${ch}</span></span>`
+        ).join("");
+      }
+
+      let ansHtml = "";
+      if (isAnswer) {
+        ansHtml = item.sec === "字音"
+          ? renderVerticalZhuyin(item.zy)
+          : `<span class="ans-char">${chars[item.ti]}</span>`;
+      }
+
+      const hlClass = isAnswer && HIGHLIGHT_NOS.has(item.no) ? " highlight-note" : "";
+
+      return `
+        <div class="q-cell" data-qid="${item.id}">
+          <div class="err-box" title="錯題塗黑方格（${item.id}）"></div>
+          <div class="q-num">${item.no}</div>
+          <div class="ans-box${hlClass}">${ansHtml}</div>
+          <div class="word-col">${wordHtml}</div>
+        </div>
+      `;
+    }
+
+    function buildSidebar(isAnswer, sectionLabel, pageLabel) {
+      const roleTitle = isAnswer ? "（解答卷）" : "";
+      return `
+        <aside class="sidebar">
+          <div class="sidebar-title">${ROUND_08.title}${roleTitle}${pageLabel ? " " + pageLabel : ""}</div>
+          <div class="sidebar-date">填寫日期：　　年　　月　　日</div>
+        </aside>
+      `;
+    }
+
+    function buildRowHtml(items, colCountClass, isAnswer, sectionTitle) {
+      const cells = items.map(it => renderQuestionCell(it, isAnswer)).join("");
+      return `
+        <div class="row-wrap">
+          ${sectionTitle ? `<div class="section-tag">${sectionTitle}</div>` : ""}
+          <div class="q-row ${colCountClass}">${cells}</div>
+        </div>
+      `;
+    }
+
+    function createSheetWrapper(sizeClass, codeLabel, innerHtml, joinSide) {
+      const joinHtml = joinSide ? `<div class="join-guide ${joinSide}"></div>` : "";
+      return `
+        <section class="sheet ${sizeClass}">
+          <div class="corner tl"></div>
+          <div class="corner tr"></div>
+          <div class="corner bl"></div>
+          <div class="corner br"></div>
+          <div class="sheet-code-tag">${codeLabel}</div>
+          ${joinHtml}
+          <div class="sheet-body">${innerHtml}</div>
+        </section>
+      `;
+    }
+
+    function renderSheetsByMode(isAnswer) {
+      const items = ROUND_08.items;
+      const r1 = items.slice(0, 25);
+      const r2 = items.slice(25, 50);
+      const r3 = items.slice(50, 75);
+      const r4 = items.slice(75, 100);
+      const typeTag = isAnswer ? "ANS" : "TEST";
+
+      if (currentMode === "a3") {
+        const rows = [
+          buildRowHtml(r1, "cols-25", isAnswer, "甲、字音部分（1～25）"),
+          buildRowHtml(r2, "cols-25", isAnswer, "甲、字音部分（26～50）"),
+          buildRowHtml(r3, "cols-25", isAnswer, "乙、字形部分（51～75）"),
+          buildRowHtml(r4, "cols-25", isAnswer, "乙、字形部分（76～100）")
+        ].join("");
+        return createSheetWrapper(
+          "size-a3",
+          `R08-${typeTag}｜A3 原尺寸（100 題）`,
+          `<div class="grid-area">${rows}</div>`,
+          null
+        );
+      }
+
+      if (currentMode === "a4-section") {
+        const sheetP = createSheetWrapper(
+          "size-a4-land",
+          `R08-${typeTag}-P1｜A4 甲部字音`,
+          `<div class="grid-area">
+            
+            
+          </div>`,
+          null
+        );
+        const sheetC = createSheetWrapper(
+          "size-a4-land",
+          `R08-${typeTag}-P2｜A4 乙部字形`,
+          `<div class="grid-area">
+            
+            
+          </div>`,
+          null
+        );
+        return sheetP + sheetC;
+      }
+
+      const rightRows = [
+        buildRowHtml(r1.slice(0, 13), "cols-13", isAnswer, "甲、字音（1～13）"),
+        buildRowHtml(r2.slice(0, 13), "cols-13", isAnswer, "甲、字音（26～38）"),
+        buildRowHtml(r3.slice(0, 13), "cols-13", isAnswer, "乙、字形（51～63）"),
+        buildRowHtml(r4.slice(0, 13), "cols-13", isAnswer, "乙、字形（76～88）")
+      ].join("");
+
+      const leftRows = [
+        buildRowHtml(r1.slice(13, 25), "cols-12", isAnswer, "甲、字音（14～25）"),
+        buildRowHtml(r2.slice(13, 25), "cols-12", isAnswer, "甲、字音（39～50）"),
+        buildRowHtml(r3.slice(13, 25), "cols-12", isAnswer, "乙、字形（64～75）"),
+        buildRowHtml(r4.slice(13, 25), "cols-12", isAnswer, "乙、字形（89～100）")
+      ].join("");
+
+      const rightSheet = createSheetWrapper(
+        "size-a4-port",
+        `R08-${typeTag}-右半｜A4 拼接（1/2）`,
+        `<div class="grid-area">${rightRows}</div>`,
+        "left-edge"
+      );
+
+      const leftSheet = createSheetWrapper(
+        "size-a4-port sheet-left",
+        `R08-${typeTag}-左半｜A4 拼接（2/2）`,
+        `<div class="grid-area">${leftRows}</div>`,
+        "right-edge"
+      );
+
+      return rightSheet + leftSheet;
+    }
+
+    function buildMatrixTable(startIdx, totalCount) {
+      const colSize = totalCount / 5;
+      const cols = [0, 1, 2, 3, 4].map(i => ({
+        start: startIdx + i * colSize + 1,
+        end: startIdx + (i + 1) * colSize
+      }));
+
+      const headerCells = cols.map(c => `<th>題號</th><th>${c.start}～${c.end}</th>`).join("");
+      let rowsHtml = "";
+      for (let r = 0; r < colSize; r++) {
+        let tds = "";
+        for (let c = 0; c < 5; c++) {
+          const item = ROUND_08.items[startIdx + c * colSize + r];
+          const ansText = item.sec === "字音" ? item.zy : item.w[item.ti];
+          tds += `<td><b>${item.no}</b></td><td><span class="matrix-word">${item.w}</span> → <span class="matrix-ans">${ansText}</span></td>`;
+        }
+        rowsHtml += `<tr>${tds}</tr>`;
+      }
+      return `<table class="ans-matrix"><thead><tr>${headerCells}</tr></thead><tbody>${rowsHtml}</tbody></table>`;
+    }
+
+    function renderNotesSheet() {
+      return `
+        <section class="notes-sheet">
+          <h2>📋 【第 8 回｜R08】快速對答矩陣與易錯補充說明（假日卷・100 題）</h2>
+          <h3>甲、國字正音解答（1～50 題）</h3>
+          ${buildMatrixTable(0, 50)}
+          <h3>乙、國字正體解答（51～100 題）</h3>
+          ${buildMatrixTable(50, 50)}
+          <div class="tips-box">
+            <strong>💡 本回易錯重點提醒（家長複習參考｜方案 A：分年級卷（三年級）65%（65題）＋不分年級競賽題 10%（10題）＋康軒國語課本（3上＋3下）25%（25題））：</strong>
+            <ul>
+              <li><strong>康軒三下第11～12課重點音讀（#1～#12）：</strong>「跌跤（ㄐㄧㄠ）」讀一聲；「損失（ㄙㄨㄣˇ）」、「填飽（ㄊㄧㄢˊ）」、「驚慌失措（ㄘㄨㄛˋ）」、「糟糕（ㄗㄠ）」、「唉聲嘆氣（ㄞ）」皆為課內核心音讀。</li>
+              <li><strong>三年級高頻破音與陷阱音（#14、#23、#28、#32、#39、#42～#45）：</strong>「堵塞（ㄙㄜˋ）」vs 瓶塞（ㄙㄞ）／邊塞（ㄙㄞˋ）；「一晃眼（ㄏㄨㄤˇ）」vs 晃動（ㄏㄨㄤˋ）；「此話當真（ㄉㄤˋ）」vs 應當（ㄉㄤ）；「積微成著（ㄓㄨˋ）」vs 歪打正著（ㄓㄠˊ）；「忖度慎思（ㄉㄨㄛˋ）」vs 溫度（ㄉㄨˋ）；「引人發噱（ㄐㄩㄝˊ）」、「紛至沓來（ㄊㄚˋ）」。</li>
+              <li><strong>不分年級競賽詞音（#46～#50，113南市）：</strong>「刈除（ㄧˋ）」、「惋惜（ㄨㄢˋ）」、「豬圈（ㄐㄩㄢˋ）」（破音字，對比「圈圈」讀 <code>ㄑㄩㄢ</code>）、「臉頰緋紅（ㄈㄟ）」、「火星迸發（ㄅㄥˋ）」。</li>
+              <li><strong>正體字形與形近辨析（#51～#100）：</strong>「提醒（扌）」、「編織（糸）」、「香菇（艹＋姑）」、「圓潤（氵＋閏）」；「臨財不苟（艹＋句）」、「心無旁騖（馬）」vs 好高「鶩（鳥）」遠、「負手踱步（足）」、「噙著淚水（口）」、「舐犢情深（舌＋氏）」、「深自警惕（忄＋易）」。</li>
+            </ul>
+          </div>
+        </section>
+      `;
+    }
+
+    function updateDynamicPageCss() {
+      const styleEl = document.getElementById("dynamic-page-style");
+      if (currentMode === "a3") {
+        styleEl.textContent = "@page { size: A3 landscape; margin: 7mm; }";
+      } else if (currentMode === "a4-section") {
+        styleEl.textContent = "@page { size: A4 landscape; margin: 6mm; }";
+      } else {
+        styleEl.textContent = "@page { size: A4 portrait; margin: 6mm; }";
+      }
+    }
+
+    function renderAll() {
+      updateDynamicPageCss();
+      const container = document.getElementById("sheets-container");
+      let html = renderSheetsByMode(false);
+      if (showAnswerSheet) {
+        html += renderSheetsByMode(true);
+      }
+      if (showNotesSheet) {
+        html += renderNotesSheet();
+      }
+      container.innerHTML = html;
+    }
+
+    document.querySelectorAll(".mode-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentMode = btn.dataset.mode;
+        renderAll();
+      });
+    });
+
+    const ansBtn = document.getElementById("toggle-answer-sheet");
+    ansBtn.addEventListener("click", () => {
+      showAnswerSheet = !showAnswerSheet;
+      ansBtn.classList.toggle("active", showAnswerSheet);
+      ansBtn.textContent = `含視覺解答卷：${showAnswerSheet ? "開啟" : "關閉"}`;
+      renderAll();
+    });
+
+    const notesBtn = document.getElementById("toggle-notes-sheet");
+    notesBtn.addEventListener("click", () => {
+      showNotesSheet = !showNotesSheet;
+      notesBtn.classList.toggle("active", showNotesSheet);
+      notesBtn.textContent = `含文字對照表：${showNotesSheet ? "開啟" : "關閉"}`;
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>

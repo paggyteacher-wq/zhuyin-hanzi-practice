@@ -345,12 +345,12 @@
       </div>
 
       <div class="toolbar-row">
+        <button class="btn-blue" id="btn-shuffle-order">🔀 重新洗牌題序</button>
         <label class="file-label btn-blue">
           📂 暫時匯入互動錯題 JSON
           <input type="file" id="import-json" accept=".json" style="display:none;" />
         </label>
         <button class="btn-blue" id="btn-copy-mastered">📋 複製已精熟編碼（通知 AI 移出）</button>
-        <button class="btn-soft" id="btn-clear-local">🔄 清除本機暫存狀態</button>
       </div>
     </header>
 
@@ -370,11 +370,25 @@
     </div>
 
     <section class="stage-card" id="stage-card"></section>
+
+    <footer style="margin-top:22px;padding:12px 16px;border-radius:12px;background:#f8fafc;border:1px dashed #cbd5e1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#64748b;">
+      <span>🛡️ 家長管理區（防誤觸鎖已開啟：需輸入驗證碼 <code>0000</code> 才可清除本機暫存）</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button class="btn-soft" id="btn-restore-backup" style="display:none;background:#fef3c7;color:#92400e;border-color:#fde68a;">↩️ 復原上次清除前紀錄</button>
+        <button class="btn-soft" id="btn-clear-local" style="font-size:12px;padding:5px 10px;">🔄 清除本機暫存狀態（家長專用）</button>
+      </div>
+    </footer>
   </div>
 
   <div class="toast" id="toast"></div>
 
   <script>
+    const OPTION_SLOT_PERMS = [
+      [2,0,3,1],[1,3,0,2],[3,1,2,0],[0,2,1,3],[2,3,0,1],
+      [1,0,3,2],[3,2,1,0],[0,3,2,1],[1,2,0,3],[3,0,1,2],
+      [2,1,3,0],[0,1,2,3]
+    ];
+
     const LOCAL_KEY = "zyzx_error_practice_v1";
     let localState = loadLocalState();
     let currentFilter = "all";
@@ -390,17 +404,27 @@
           const parsed = JSON.parse(raw);
           return {
             extraItems: parsed.extraItems || [],
-            masteredIds: parsed.masteredIds || []
+            masteredIds: parsed.masteredIds || [],
+            order: Array.isArray(parsed.order) ? parsed.order : []
           };
         }
       } catch (e) {}
-      return { extraItems: [], masteredIds: [] };
+      return { extraItems: [], masteredIds: [], order: [] };
     }
 
     function saveLocalState() {
       try {
         localStorage.setItem(LOCAL_KEY, JSON.stringify(localState));
       } catch (e) {}
+    }
+
+    function shuffleIds(ids) {
+      const arr = [...ids];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
     }
 
     function showToast(msg) {
@@ -413,19 +437,48 @@
     function getMergedBank() {
       const baseData = window.ERROR_BANK_DATA || { lastUpdated: "--", items: [] };
       const map = new Map();
-      baseData.items.forEach(it => map.set(it.id, { ...it }));
+      baseData.items.forEach(it => map.set(it.id, { ...it, options: [...(it.options || [])] }));
       localState.extraItems.forEach(it => {
         if (map.has(it.id)) {
           const prev = map.get(it.id);
           const mergedSources = Array.from(new Set([...(prev.errorSources || []), ...(it.errorSources || [])]));
-          map.set(it.id, { ...prev, ...it, errorSources: mergedSources });
+          map.set(it.id, { ...prev, ...it, options: [...(it.options || prev.options || [])], errorSources: mergedSources });
         } else {
-          map.set(it.id, { ...it });
+          map.set(it.id, { ...it, options: [...(it.options || [])] });
         }
       });
+
+      const items = Array.from(map.values()).sort((a, b) => a.id.localeCompare(b.id));
+      // 平衡四選一正確答案位置（A/B/C/D 均分）
+      items.forEach((item, idx) => {
+        const block = Math.floor(idx / 4) % OPTION_SLOT_PERMS.length;
+        const targetSlot = OPTION_SLOT_PERMS[block][idx % 4];
+        const curIdx = item.options.indexOf(item.answer);
+        if (curIdx >= 0 && curIdx !== targetSlot) {
+          const tmp = item.options[targetSlot];
+          item.options[targetSlot] = item.options[curIdx];
+          item.options[curIdx] = tmp;
+        }
+      });
+
+      // 依亂序題序排列（不與紙筆原卷順序相同）
+      const allIds = items.map(x => x.id);
+      const validSet = new Set(allIds);
+      let order = (localState.order || []).filter(id => validSet.has(id));
+      const missing = allIds.filter(id => !order.includes(id));
+      if (order.length === 0) {
+        order = shuffleIds(allIds);
+      } else if (missing.length > 0) {
+        order = shuffleIds([...order, ...missing]);
+      }
+      if (order.length !== (localState.order || []).length) {
+        localState.order = order;
+        saveLocalState();
+      }
+      const itemMap = new Map(items.map(x => [x.id, x]));
       return {
         lastUpdated: baseData.lastUpdated || "--",
-        items: Array.from(map.values())
+        items: order.map(id => itemMap.get(id)).filter(Boolean)
       };
     }
 
@@ -712,14 +765,66 @@
       }
     });
 
-    document.getElementById("btn-clear-local").addEventListener("click", () => {
-      if (confirm("確定要清除瀏覽器本機暫存的匯入與精熟狀態嗎？（不會刪除 data/error_bank.js）")) {
-        localState = { extraItems: [], masteredIds: [] };
-        sessionAnswers = {};
-        saveLocalState();
-        render();
+    document.getElementById("btn-shuffle-order").addEventListener("click", () => {
+      const bank = getMergedBank();
+      localState.order = shuffleIds(bank.items.map(x => x.id));
+      currentIndex = 0;
+      flashFlipped = false;
+      saveLocalState();
+      render();
+      showToast("已重新洗牌錯題順序！");
+    });
+
+    const LOCAL_BACKUP_KEY = LOCAL_KEY + "_backup";
+    function refreshBackupButton() {
+      const btn = document.getElementById("btn-restore-backup");
+      if (!btn) return;
+      try {
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        btn.style.display = raw ? "inline-flex" : "none";
+      } catch (e) {}
+    }
+
+    document.getElementById("btn-restore-backup").addEventListener("click", () => {
+      try {
+        const raw = localStorage.getItem(LOCAL_BACKUP_KEY);
+        if (!raw) {
+          showToast("目前沒有可復原的備份紀錄");
+          return;
+        }
+        const snap = JSON.parse(raw);
+        if (snap && snap.data) {
+          localState = snap.data;
+          localStorage.removeItem(LOCAL_BACKUP_KEY);
+          saveLocalState();
+          render();
+          refreshBackupButton();
+          showToast("已成功復原清除前的精熟與匯入紀錄！");
+        }
+      } catch (e) {
+        showToast("備份讀取失敗");
       }
     });
+
+    document.getElementById("btn-clear-local").addEventListener("click", () => {
+      const code = prompt("【家長防誤觸鎖】確定要清除瀏覽器本機暫存的匯入與精熟狀態嗎？（不會刪除 data/error_bank.js）\n為避免小朋友誤按，請輸入驗證碼「0000」以繼續：");
+      if (code === null) return;
+      if (code.trim() !== "0000") {
+        showToast("驗證碼錯誤，已取消清除！");
+        return;
+      }
+      try {
+        localStorage.setItem(LOCAL_BACKUP_KEY, JSON.stringify({ savedAt: new Date().toISOString(), data: localState }));
+      } catch (e) {}
+      localState = { extraItems: [], masteredIds: [], order: [] };
+      sessionAnswers = {};
+      saveLocalState();
+      render();
+      refreshBackupButton();
+      showToast("已清除本機暫存狀態（可於下方家長區一鍵復原）");
+    });
+
+    refreshBackupButton();
 
     render();
   </script>

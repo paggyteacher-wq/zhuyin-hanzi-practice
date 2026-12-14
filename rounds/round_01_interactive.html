@@ -540,9 +540,9 @@
           <span class="pill">第一類：每日 100 題考前練習</span>
         </div>
         <div class="export-row">
+          <button class="btn-sm" id="btn-shuffle-order">🔀 重新洗牌題序</button>
           <button class="btn-sm" id="btn-copy-errors">📋 複製錯題編碼清單</button>
           <button class="btn-sm amber" id="btn-download-errors">💾 下載錯題 JSON（供匯入錯題庫）</button>
-          <button class="btn-sm gray" id="btn-reset">🔄 重置進度</button>
         </div>
       </div>
 
@@ -572,6 +572,14 @@
 
     <nav class="mode-tabs" id="mode-tabs"></nav>
     <section class="stage-card" id="stage-card"></section>
+
+    <footer style="margin-top:22px;padding:12px 16px;border-radius:12px;background:#f8fafc;border:1px dashed #cbd5e1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:#64748b;">
+      <span>🛡️ 家長管理區（防誤觸鎖已開啟：需輸入驗證碼 <code>0000</code> 才可重置）</span>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <button class="btn-sm" id="btn-restore-backup" style="display:none;background:#fef3c7;color:#92400e;border:1px solid #fde68a;">↩️ 復原上次清除前紀錄</button>
+        <button class="btn-sm gray" id="btn-reset" style="font-size:12px;padding:5px 10px;">🔄 重置進度（家長專用）</button>
+      </div>
+    </footer>
   </div>
 
   <div class="toast" id="toast"></div>
@@ -680,6 +688,40 @@
       {"id":"R01-100","questionNo":100,"section":"字形","sourceTag":"競賽進階","category":"同形字判斷","word":"破綻","targetIndex":1,"targetChar":"綻","targetZhuyin":"ㄓㄢˋ","question":"詞語「破（ㄓㄢˋ）」應填入哪一個正確國字？","options":["綻","錠","澱","定"],"answer":"綻","clozeSentence":"他的謊話說得前後不一，很快就露出了破（　）。","meaning":"衣服縫線裂開，比喻事情或說話露出的漏洞。（教育部《國語辭典簡編本》）","memoryTip":"「破綻」原本指衣服的縫線裂開，所以是「糸」字旁（「糹＋定」）；「錠」是金屬塊（金部）；沉「澱」是水裡（氵部）。","exampleSentence":"偵探仔細觀察現場的每個細節，終於發現了壞人留下的破綻。"}
     ];
 
+    // 平衡四選一正確答案位置（100 題中 A/B/C/D 各佔精準 25 題，字音與字形各自均衡）
+    const OPTION_SLOT_PERMS = [
+      [2,0,3,1],[1,3,0,2],[3,1,2,0],[0,2,1,3],[2,3,0,1],
+      [1,0,3,2],[3,2,1,0],[0,3,2,1],[1,2,0,3],[3,0,1,2],
+      [2,1,3,0],[0,1,2,3],[2,3,0,1],[1,3,2,0],[3,0,2,1],
+      [2,1,0,3],[0,2,3,1],[3,1,0,2],[1,0,2,3],[2,3,1,0],
+      [0,3,1,2],[1,2,3,0],[3,2,0,1],[2,0,1,3],[0,1,3,2]
+    ];
+
+    ROUND_01_DATA.forEach((item, idx) => {
+      const block = Math.floor(idx / 4) % OPTION_SLOT_PERMS.length;
+      const targetSlot = OPTION_SLOT_PERMS[block][idx % 4];
+      const curIdx = item.options.indexOf(item.answer);
+      if (curIdx >= 0 && curIdx !== targetSlot) {
+        const tmp = item.options[targetSlot];
+        item.options[targetSlot] = item.options[curIdx];
+        item.options[curIdx] = tmp;
+      }
+    });
+
+    const DATA_BY_ID = new Map(ROUND_01_DATA.map(x => [x.id, x]));
+
+    function createShuffledOrder() {
+      const ids = ROUND_01_DATA.map(x => x.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      if (ids[0] === "R01-001") {
+        [ids[0], ids[ids.length - 1]] = [ids[ids.length - 1], ids[0]];
+      }
+      return ids;
+    }
+
     const STORAGE_KEY = "zyzx_r01_state_v1";
     const MODES = [
       { id: "全部練習", label: "📚 全部 100 題", type: "quiz" },
@@ -692,7 +734,7 @@
     ];
 
     let state = loadState();
-    let currentMode = "破音字判斷";
+    let currentMode = "全部練習";
     let modeIndex = {};
     MODES.forEach(m => modeIndex[m.id] = 0);
 
@@ -712,14 +754,22 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
+          const validOrder = Array.isArray(parsed.order) && parsed.order.length === ROUND_01_DATA.length
+            ? parsed.order
+            : createShuffledOrder();
           return {
             answered: parsed.answered || {},   // { id: { selected, correct } }
             errors: parsed.errors || [],       // [id]
-            mastered: parsed.mastered || []    // [id]
+            mastered: parsed.mastered || [],   // [id]
+            order: validOrder
           };
         }
       } catch (e) {}
-      return { answered: {}, errors: [], mastered: [] };
+      return { answered: {}, errors: [], mastered: [], order: createShuffledOrder() };
+    }
+
+    function getOrderedItems() {
+      return state.order.map(id => DATA_BY_ID.get(id)).filter(Boolean);
     }
 
     function saveState() {
@@ -749,8 +799,9 @@
     }
 
     function getItemsForMode(modeId) {
-      if (modeId === "全部練習" || modeId === "閃卡挑戰") return ROUND_01_DATA;
-      return ROUND_01_DATA.filter(x => x.category === modeId);
+      const ordered = getOrderedItems();
+      if (modeId === "全部練習" || modeId === "閃卡挑戰") return ordered;
+      return ordered.filter(x => x.category === modeId);
     }
 
     function updateStats() {
@@ -994,9 +1045,10 @@
     let currentMatchGroupCache = null;
 
     function renderMatchStage() {
+      const ordered = getOrderedItems();
       const pool = matchScope === "category"
-        ? ROUND_01_DATA.filter(x => x.category === "音義配對")
-        : ROUND_01_DATA;
+        ? ordered.filter(x => x.category === "音義配對")
+        : ordered;
       const totalGroups = Math.ceil(pool.length / 4);
       if (matchGroupIdx >= totalGroups) matchGroupIdx = 0;
 
@@ -1137,9 +1189,10 @@
     }
 
     function renderFlashStage() {
+      const ordered = getOrderedItems();
       const pool = flashFilter === "errors"
-        ? ROUND_01_DATA.filter(x => state.errors.includes(x.id))
-        : ROUND_01_DATA;
+        ? ordered.filter(x => state.errors.includes(x.id))
+        : ordered;
 
       const stage = document.getElementById("stage-card");
       if (pool.length === 0) {
@@ -1292,14 +1345,66 @@
       showToast(`已下載 ${errorItems.length} 題互動錯題 JSON`);
     });
 
-    document.getElementById("btn-reset").addEventListener("click", () => {
-      if (confirm("確定要清除第 1 回的所有互動練習進度與錯題本嗎？")) {
-        state = { answered: {}, errors: [], mastered: [] };
-        saveState();
-        renderStage();
-        showToast("已重置第 1 回練習進度");
+    document.getElementById("btn-shuffle-order").addEventListener("click", () => {
+      state.order = createShuffledOrder();
+      MODES.forEach(m => modeIndex[m.id] = 0);
+      matchGroupIdx = 0;
+      currentMatchGroupCache = null;
+      flashFlipped = false;
+      saveState();
+      renderStage();
+      showToast("已重新洗牌題目順序（混合字音與字形）！");
+    });
+
+    const BACKUP_KEY = STORAGE_KEY + "_backup";
+    function refreshBackupButton() {
+      const btn = document.getElementById("btn-restore-backup");
+      if (!btn) return;
+      try {
+        const raw = localStorage.getItem(BACKUP_KEY);
+        btn.style.display = raw ? "inline-flex" : "none";
+      } catch (e) {}
+    }
+
+    document.getElementById("btn-restore-backup").addEventListener("click", () => {
+      try {
+        const raw = localStorage.getItem(BACKUP_KEY);
+        if (!raw) {
+          showToast("目前沒有可復原的備份紀錄");
+          return;
+        }
+        const snap = JSON.parse(raw);
+        if (snap && snap.data) {
+          state = snap.data;
+          localStorage.removeItem(BACKUP_KEY);
+          saveState();
+          renderStage();
+          refreshBackupButton();
+          showToast("已成功復原清除前的練習進度與錯題本！");
+        }
+      } catch (e) {
+        showToast("備份讀取失敗");
       }
     });
+
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      const code = prompt("【家長防誤觸鎖】確定要清除第 1 回的所有練習進度與錯題本嗎？\n為避免小朋友誤按，請輸入驗證碼「0000」以繼續：");
+      if (code === null) return;
+      if (code.trim() !== "0000") {
+        showToast("驗證碼錯誤，已取消重置！");
+        return;
+      }
+      try {
+        localStorage.setItem(BACKUP_KEY, JSON.stringify({ savedAt: new Date().toISOString(), data: state }));
+      } catch (e) {}
+      state = { answered: {}, errors: [], mastered: [], order: createShuffledOrder() };
+      saveState();
+      renderStage();
+      refreshBackupButton();
+      showToast("已重置第 1 回練習進度（可於下方家長區一鍵復原）");
+    });
+
+    refreshBackupButton();
 
     updateStats();
     renderStage();
