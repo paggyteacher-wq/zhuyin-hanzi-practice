@@ -898,7 +898,7 @@
         return createSheetWrapper(
           "size-a3",
           `R08-${typeTag}｜A3 原尺寸（100 題）`,
-          `<div class="grid-area">${rows}</div>`,
+          `${buildSidebar(isAnswer, "all", "")}<div class="grid-area">${rows}</div>`,
           null
         );
       }
@@ -907,18 +907,18 @@
         const sheetP = createSheetWrapper(
           "size-a4-land",
           `R08-${typeTag}-P1｜A4 甲部字音`,
-          `<div class="grid-area">
-            
-            
+          `${buildSidebar(isAnswer, "字音", "（甲部）")}<div class="grid-area">
+            ${buildRowHtml(r1, "cols-25", isAnswer, "甲、字音部分（1～25）")}
+            ${buildRowHtml(r2, "cols-25", isAnswer, "甲、字音部分（26～50）")}
           </div>`,
           null
         );
         const sheetC = createSheetWrapper(
           "size-a4-land",
           `R08-${typeTag}-P2｜A4 乙部字形`,
-          `<div class="grid-area">
-            
-            
+          `${buildSidebar(isAnswer, "字形", "（乙部）")}<div class="grid-area">
+            ${buildRowHtml(r3, "cols-25", isAnswer, "乙、字形部分（51～75）")}
+            ${buildRowHtml(r4, "cols-25", isAnswer, "乙、字形部分（76～100）")}
           </div>`,
           null
         );
@@ -942,7 +942,7 @@
       const rightSheet = createSheetWrapper(
         "size-a4-port",
         `R08-${typeTag}-右半｜A4 拼接（1/2）`,
-        `<div class="grid-area">${rightRows}</div>`,
+        `${buildSidebar(isAnswer, "all", "（右半）")}<div class="grid-area">${rightRows}</div>`,
         "left-edge"
       );
 

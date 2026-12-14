@@ -142,102 +142,49 @@
       <div class="card error-card">
         <div>
           <span class="pill red" id="err-badge">待消滅錯題：載入中...</span>
-          <h2 style="margin-top:8px;color:#991b1b;">🔥 第二類：累積錯題練習器</h2>
-          <p>彙整所有手寫測驗與線上互動的錯題，集中打擊盲點。</p>
+          <h2 style="margin-top:8px;color:#991b1b;">🔥 第二類：累積錯題練習與總複習卷</h2>
+          <p>彙整所有手寫測驗與線上互動的錯題，可線上反覆練習或列印「1～4 回錯題總複習卷」。</p>
         </div>
-        <a class="btn red" href="error_practice.html">開始複習錯題 ➡️</a>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
+          <a class="btn red" href="error_practice.html">🔥 線上錯題練習器 ➡️</a>
+          <a class="btn outline" style="border-color:#fca5a5;color:#991b1b;" href="rounds/review_r01_r04_paper.html">🖨️ 1～4 回錯題複習卷</a>
+        </div>
       </div>
 
       <div class="card">
         <div>
-          <span class="pill">最新備妥｜第 5～8 回（方案 A）</span>
-          <h2 style="margin-top:8px;color:#1e3a8a;">🎯 第 5 回（R05）互動練習</h2>
-          <p>平日卷 B（75 題／7.5 分鐘）已備妥第 5～6 回，假日卷（100 題／10 分鐘）已備妥第 7～8 回。</p>
+          <span class="pill">最新備妥｜第 9～12 回（全國賽高頻精選）</span>
+          <h2 style="margin-top:8px;color:#1e3a8a;">🎯 第 9 回（R09）互動練習</h2>
+          <p>已備妥第 1～12 回完整題庫（總計 975 個不重複詞語），第 9～12 回特別優先挑選三年級程度且常出現於全國賽的高頻試題。</p>
         </div>
-        <a class="btn" href="rounds/round_05_interactive.html">進入第 5 回互動練習 ➡️</a>
+        <a class="btn" href="rounds/round_09_interactive.html">進入第 9 回互動練習 ➡️</a>
       </div>
     </section>
 
     <section class="round-list">
-      <h2>📚 各回練習清單</h2>
-      <div class="round-row">
-        <div>
-          <strong>第 8 回（卷碼 R08｜假日卷）</strong>
-          <div style="font-size:13px;color:#475569;margin-top:2px;">100 題（字音 1～50 ＋ 字形 51～100｜限時 10 分鐘｜分年級65%＋不分10%＋康軒三上三下25%）</div>
+      <h2>📚 選擇回合練習（第 1～12 回下拉選單）</h2>
+      <div class="round-row" style="padding:16px 18px;gap:16px;">
+        <div style="display:flex;flex-direction:column;gap:8px;flex:1;min-width:220px;">
+          <label for="round-select" style="font-size:13px;font-weight:700;color:#334155;">請選擇要開啟的練習回合：</label>
+          <select id="round-select" style="width:100%;padding:10px 12px;font-size:15px;font-weight:700;color:#0f172a;background:#fff;border:1.5px solid #94a3b8;border-radius:10px;font-family:inherit;cursor:pointer;">
+            <option value="09" selected>第 9 回（卷碼 R09｜平日卷 B・75 題・全國賽高頻）</option>
+            <option value="10">第 10 回（卷碼 R10｜平日卷 B・75 題・全國賽高頻）</option>
+            <option value="11">第 11 回（卷碼 R11｜平日卷 B・75 題・全國賽高頻）</option>
+            <option value="12">第 12 回（卷碼 R12｜平日卷 B・75 題・全國賽高頻）</option>
+            <option value="08">第 8 回（卷碼 R08｜假日卷・100 題）</option>
+            <option value="07">第 7 回（卷碼 R07｜假日卷・100 題）</option>
+            <option value="06">第 6 回（卷碼 R06｜平日卷 B・75 題）</option>
+            <option value="05">第 5 回（卷碼 R05｜平日卷 B・75 題）</option>
+            <option value="04">第 4 回（卷碼 R04｜平日卷 B・75 題）</option>
+            <option value="03">第 3 回（卷碼 R03｜平日卷 B・75 題）</option>
+            <option value="02">第 2 回（卷碼 R02｜平日卷 B・75 題）</option>
+            <option value="01">第 1 回（卷碼 R01｜假日卷・100 題）</option>
+          </select>
+          <div id="round-desc" style="font-size:13px;color:#475569;">75 題（字音 1～50 ＋ 字形 51～75｜限時 7.5 分鐘｜分年級65%＋不分10%＋康軒三上三下25%｜含全國賽高頻重疊題）</div>
         </div>
-        <div class="round-actions">
-          <a class="btn" href="rounds/round_08_interactive.html">🎯 互動理解練習</a>
-          <a class="btn outline" href="rounds/round_08_paper.html">🖨️ 紙筆試卷與解答</a>
-        </div>
-      </div>
-      <div class="round-row">
-        <div>
-          <strong>第 7 回（卷碼 R07｜假日卷）</strong>
-          <div style="font-size:13px;color:#475569;margin-top:2px;">100 題（字音 1～50 ＋ 字形 51～100｜限時 10 分鐘｜分年級65%＋不分10%＋康軒三上三下25%）</div>
-        </div>
-        <div class="round-actions">
-          <a class="btn" href="rounds/round_07_interactive.html">🎯 互動理解練習</a>
-          <a class="btn outline" href="rounds/round_07_paper.html">🖨️ 紙筆試卷與解答</a>
-        </div>
-      </div>
-      <div class="round-row">
-        <div>
-          <strong>第 6 回（卷碼 R06｜平日卷 B）</strong>
-          <div style="font-size:13px;color:#475569;margin-top:2px;">75 題（字音 1～50 ＋ 字形 51～75｜限時 7.5 分鐘｜分年級65%＋不分10%＋康軒三上三下25%）</div>
-        </div>
-        <div class="round-actions">
-          <a class="btn" href="rounds/round_06_interactive.html">🎯 互動理解練習</a>
-          <a class="btn outline" href="rounds/round_06_paper.html">🖨️ 紙筆試卷與解答</a>
-        </div>
-      </div>
-      <div class="round-row">
-        <div>
-          <strong>第 5 回（卷碼 R05｜平日卷 B）</strong>
-          <div style="font-size:13px;color:#475569;margin-top:2px;">75 題（字音 1～50 ＋ 字形 51～75｜限時 7.5 分鐘｜分年級65%＋不分10%＋康軒三上三下25%）</div>
-        </div>
-        <div class="round-actions">
-          <a class="btn" href="rounds/round_05_interactive.html">🎯 互動理解練習</a>
-          <a class="btn outline" href="rounds/round_05_paper.html">🖨️ 紙筆試卷與解答</a>
-        </div>
-      </div>
-      <div class="round-row">
-        <div>
-          <strong>第 4 回（卷碼 R04｜平日卷 B）</strong>
-          <div style="font-size:13px;color:#475569;margin-top:2px;">75 題（字音 1～50 ＋ 字形 51～75｜分年級65%＋不分10%＋康軒三上三下25%）</div>
-        </div>
-        <div class="round-actions">
-          <a class="btn" href="rounds/round_04_interactive.html">🎯 互動理解練習</a>
-          <a class="btn outline" href="rounds/round_04_paper.html">🖨️ 紙筆試卷與解答</a>
-        </div>
-      </div>
-      <div class="round-row">
-        <div>
-          <strong>第 3 回（卷碼 R03｜平日卷 B）</strong>
-          <div style="font-size:13px;color:#475569;margin-top:2px;">75 題（字音 1～50 ＋ 字形 51～75｜分年級65%＋不分10%＋康軒三上三下25%）</div>
-        </div>
-        <div class="round-actions">
-          <a class="btn" href="rounds/round_03_interactive.html">🎯 互動理解練習</a>
-          <a class="btn outline" href="rounds/round_03_paper.html">🖨️ 紙筆試卷與解答</a>
-        </div>
-      </div>
-      <div class="round-row">
-        <div>
-          <strong>第 2 回（卷碼 R02｜平日卷 B）</strong>
-          <div style="font-size:13px;color:#475569;margin-top:2px;">75 題（字音 1～50 ＋ 字形 51～75｜限時 7.5 分鐘）</div>
-        </div>
-        <div class="round-actions">
-          <a class="btn" href="rounds/round_02_interactive.html">🎯 互動理解練習</a>
-          <a class="btn outline" href="rounds/round_02_paper.html">🖨️ 紙筆試卷與解答</a>
-        </div>
-      </div>
-      <div class="round-row">
-        <div>
-          <strong>第 1 回（卷碼 R01｜假日卷）</strong>
-          <div style="font-size:13px;color:#475569;margin-top:2px;">100 題（字音 1～50 ＋ 字形 51～100｜限時 10 分鐘）</div>
-        </div>
-        <div class="round-actions">
-          <a class="btn" href="rounds/round_01_interactive.html">🎯 互動理解練習</a>
-          <a class="btn outline" href="rounds/round_01_paper.html">🖨️ 紙筆試卷與解答</a>
+        <div class="round-actions" style="align-self:center;">
+          <a class="btn" id="btn-round-interactive" href="rounds/round_09_interactive.html">🎯 互動理解練習</a>
+          <a class="btn outline" id="btn-round-paper" href="rounds/round_09_paper.html">🖨️ 紙筆試卷與解答</a>
         </div>
       </div>
     </section>
@@ -249,6 +196,35 @@
       const active = (bank.items || []).filter(it => it.status !== "mastered").length;
       const badge = document.getElementById("err-badge");
       badge.textContent = `待消滅錯題：${active} 題（更新日：${bank.lastUpdated || "--"}）`;
+
+      const ROUND_META = {
+        "12": "75 題（字音 1～50 ＋ 字形 51～75｜限時 7.5 分鐘｜分年級65%＋不分10%＋康軒三上三下25%｜含全國賽高頻重疊題）",
+        "11": "75 題（字音 1～50 ＋ 字形 51～75｜限時 7.5 分鐘｜分年級65%＋不分10%＋康軒三上三下25%｜含全國賽高頻重疊題）",
+        "10": "75 題（字音 1～50 ＋ 字形 51～75｜限時 7.5 分鐘｜分年級65%＋不分10%＋康軒三上三下25%｜含全國賽高頻重疊題）",
+        "09": "75 題（字音 1～50 ＋ 字形 51～75｜限時 7.5 分鐘｜分年級65%＋不分10%＋康軒三上三下25%｜含全國賽高頻重疊題）",
+        "08": "100 題（字音 1～50 ＋ 字形 51～100｜限時 10 分鐘｜分年級65%＋不分10%＋康軒三上三下25%）",
+        "07": "100 題（字音 1～50 ＋ 字形 51～100｜限時 10 分鐘｜分年級65%＋不分10%＋康軒三上三下25%）",
+        "06": "75 題（字音 1～50 ＋ 字形 51～75｜限時 7.5 分鐘｜分年級65%＋不分10%＋康軒三上三下25%）",
+        "05": "75 題（字音 1～50 ＋ 字形 51～75｜限時 7.5 分鐘｜分年級65%＋不分10%＋康軒三上三下25%）",
+        "04": "75 題（字音 1～50 ＋ 字形 51～75｜分年級65%＋不分10%＋康軒三上三下25%）",
+        "03": "75 題（字音 1～50 ＋ 字形 51～75｜分年級65%＋不分10%＋康軒三上三下25%）",
+        "02": "75 題（字音 1～50 ＋ 字形 51～75｜限時 7.5 分鐘）",
+        "01": "100 題（字音 1～50 ＋ 字形 51～100｜限時 10 分鐘）"
+      };
+
+      const sel = document.getElementById("round-select");
+      const desc = document.getElementById("round-desc");
+      const btnInter = document.getElementById("btn-round-interactive");
+      const btnPaper = document.getElementById("btn-round-paper");
+
+      function updateSelected(pad) {
+        desc.textContent = ROUND_META[pad] || "";
+        btnInter.href = `rounds/round_${pad}_interactive.html`;
+        btnPaper.href = `rounds/round_${pad}_paper.html`;
+      }
+
+      sel.addEventListener("change", () => updateSelected(sel.value));
+      updateSelected(sel.value);
     })();
   </script>
 </body>
